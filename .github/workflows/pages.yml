@@ -1,4 +1,6 @@
-# Publishes the website in site/ to GitHub Pages whenever it changes on main.
+# Publishes the website in site/ to GitHub Pages, with the newest release zip served from the
+# site itself (download/SkyFall-win-x64.zip): GitHub's release-file servers can be very slow in
+# some regions, while Pages is served from a fast CDN.
 name: Website
 
 on:
@@ -24,6 +26,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Add the newest release zip to the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p site/download
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "*.zip" --dir site/download
+          zip=$(ls site/download/*.zip | head -1)
+          mv "$zip" site/download/SkyFall-win-x64.zip
+          size=$(stat -c %s site/download/SkyFall-win-x64.zip)
+          printf '{"version":"%s","size":%s}\n' "${tag#v}" "$size" > site/download/latest.json
+          cat site/download/latest.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
