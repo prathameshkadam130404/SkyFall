@@ -29,6 +29,7 @@ jobs:
       - name: Add the newest release zip to the site
         env:
           GH_TOKEN: ${{ github.token }}
+          HF_REPO: ${{ vars.HF_REPO }}
         run: |
           mkdir -p site/download
           tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
@@ -36,7 +37,9 @@ jobs:
           zip=$(ls site/download/*.zip | head -1)
           mv "$zip" site/download/SkyFall-win-x64.zip
           size=$(stat -c %s site/download/SkyFall-win-x64.zip)
-          printf '{"version":"%s","size":%s}\n' "${tag#v}" "$size" > site/download/latest.json
+          url=""
+          if [ -n "$HF_REPO" ]; then url="https://huggingface.co/$HF_REPO/resolve/main/SkyFall-win-x64.zip?download=true"; fi
+          printf '{"version":"%s","size":%s,"url":"%s"}\n' "${tag#v}" "$size" "$url" > site/download/latest.json
           cat site/download/latest.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -463,6 +463,8 @@
     .then(r => r.ok ? r.json() : null)
     .then(latest => {
       if (!latest) return;
+      // A fast mirror (Hugging Face) when one is set up; otherwise this site's own copy.
+      if (latest.url) document.querySelectorAll("[data-download]").forEach(a => { a.href = latest.url; });
       const mb = Math.round(latest.size / 1048576);
       document.querySelector("[data-release]").textContent = `Version ${latest.version} · ${mb} MB zip`;
     })
