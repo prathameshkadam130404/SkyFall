@@ -15,7 +15,7 @@ draw on what it's talking about.
 
 1. Open the project's **Releases** page on GitHub. It's in the right-hand column of the
    repository page.
-2. Under the newest release, download **`SkyFall-<version>-win-x64.zip`** (about 80 MB).
+2. Under the newest release, download **`SkyFall-<version>-win-x64.zip`** (about 135 MB).
 
 ## 2. Unzip
 
@@ -74,9 +74,15 @@ internet. SkyFall cuts the number of round trips instead:
 
 ## Optional extras
 
-- **Offline click model.** This is a 2 GB vision model that finds things on screen without the
-  internet. It makes clicks on unlabelled icons more accurate. Put the `MAI-UI-2B` GGUF files in
-  `.toolchain\models\` inside the SkyFall folder; SkyFall picks them up on the next start.
+- **Already included.** Two small models run on your own PC:
+  - Smart Turn notices the moment you finish speaking.
+  - Vosk recognises quick commands like "minimize everything" instantly, without waiting for
+    the internet.
+- **Offline click model (optional, 2.3 GB).** This is a vision model that finds unlabelled icons
+  on screen without the internet, so those clicks are more accurate. Double-click
+  **`Install offline click model.cmd`** in the SkyFall folder. It downloads the model, checks
+  every file, and SkyFall uses it from the next start. Without it, SkyFall finds things through
+  Windows itself and Google's model, which works for most apps.
 - **Settings.** Copy `config\skyfall.default.toml` to `config\skyfall.toml` and edit the copy.
   The comments in the file explain every setting.
 

@@ -68,46 +68,103 @@
   .fine { font-size: 14px; color: var(--ink-2); line-height: 1.45; }
   .fine a { text-underline-offset: 3px; }
 
-  /* the scene: an illustration of SkyFall at work */
+  /* the scene: illustrations of SkyFall at work */
   .scene {
     position: relative; aspect-ratio: 16 / 11; border-radius: 14px; overflow: hidden;
     background: #dfe4ea; border: 1px solid var(--line);
     box-shadow: 0 30px 60px -30px rgba(23, 21, 15, .45);
   }
+  .story { position: absolute; inset: 0; display: none; }
+  .story.is-on { display: block; }
   .win {
     position: absolute; left: 7%; top: 16%; width: 86%; height: 76%;
     background: #fff; border-radius: 8px; border: 1px solid #c9ced6;
-    font-size: 11.5px; color: #333;
+    font-size: 12px; color: #333; overflow: hidden;
   }
-  .win .titlebar { height: 28px; border-bottom: 1px solid #e3e6ea; display: flex; align-items: center; padding: 0 12px; color: #6b7280; font-size: 11.5px; }
-  .form { padding: 16px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
-  .form label { display: block; color: #555; margin-bottom: 3px; font-size: 11px; }
-  .field { height: 24px; border: 1px solid #c7ccd3; border-radius: 4px; padding: 0 8px; display: flex; align-items: center; color: #111; overflow: hidden; white-space: nowrap; }
-  .field span { opacity: 0; animation: type 9s infinite; }
-  .f2 span { animation-delay: .25s; } .f3 span { animation-delay: .5s; } .f4 span { animation-delay: .75s; }
-  @keyframes type { 0%, 30% { opacity: 0; } 34%, 92% { opacity: 1; } 100% { opacity: 0; } }
-  .submit { grid-column: 1 / -1; justify-self: start; margin-top: 4px; background: #c2410c; color: #fff; border-radius: 4px; padding: 6px 14px; font-weight: 600; position: relative; }
+  .titlebar { height: 28px; border-bottom: 1px solid #e3e6ea; display: flex; align-items: center; padding: 0 12px; color: #6b7280; font-size: 11.5px; }
+  .capsule {
+    position: absolute; top: 4%; left: 50%; transform: translateX(-50%); z-index: 2;
+    background: #15171c; color: #f2f2f2; border-radius: 999px; padding: 7px 14px 7px 10px;
+    display: flex; align-items: center; gap: 8px; font-size: 11.5px; white-space: nowrap; max-width: 94%;
+  }
+  .orb { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #4f7cff; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(79,124,255,.6); } 70%, 100% { box-shadow: 0 0 0 7px rgba(79,124,255,0); } }
+  .said { overflow: hidden; display: inline-block; max-width: 0; }
+  .is-on .said { animation: said 9s steps(48) forwards; }
+  @keyframes said { 0% { max-width: 0; } 26%, 100% { max-width: 380px; } }
+  .appear { opacity: 0; }
+  .is-on .appear { animation: appear 9s forwards; animation-delay: var(--at, 0s); }
+  @keyframes appear { 0%, 34% { opacity: 0; } 38%, 100% { opacity: 1; } }
+  .leave { transition: none; }
+  .is-on .leave { animation: leave 9s forwards; animation-delay: var(--at, 0s); }
+  @keyframes leave { 0%, 34% { opacity: 1; transform: none; max-height: 30px; } 40%, 100% { opacity: 0; transform: translateX(30px); max-height: 0; padding-block: 0; } }
   .ring {
     position: absolute; inset: -7px -10px; border: 2.5px solid var(--mark); border-radius: 50%;
-    transform: rotate(-3deg); opacity: 0; animation: ring 9s infinite;
+    transform: rotate(-3deg); opacity: 0; pointer-events: none;
   }
-  @keyframes ring { 0%, 52% { opacity: 0; clip-path: inset(0 100% 0 0); } 60%, 92% { opacity: 1; clip-path: inset(0 0 0 0); } 100% { opacity: 0; } }
-  .capsule {
-    position: absolute; top: 4%; left: 50%; transform: translateX(-50%);
-    background: #15171c; color: #f2f2f2; border-radius: 999px; padding: 7px 14px 7px 10px;
-    display: flex; align-items: center; gap: 8px; font-size: 11.5px; white-space: nowrap;
-  }
-  .orb { width: 12px; height: 12px; border-radius: 50%; background: #4f7cff; box-shadow: 0 0 0 0 rgba(79,124,255,.6); animation: pulse 1.6s infinite; }
-  @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(79,124,255,0); } 100% { box-shadow: 0 0 0 0 rgba(79,124,255,0); } }
-  .said { overflow: hidden; display: inline-block; max-width: 0; animation: said 9s infinite steps(46); }
-  @keyframes said { 0% { max-width: 0; } 26%, 94% { max-width: 340px; } 100% { max-width: 0; } }
-  .pointer { position: absolute; width: 22px; height: 22px; left: 30%; top: 46%; animation: move 9s infinite ease-in-out; }
-  @keyframes move { 0%, 28% { left: 30%; top: 46%; } 40% { left: 62%; top: 52%; } 50%, 92% { left: 20%; top: 83%; } 100% { left: 30%; top: 46%; } }
+  .is-on .ring { animation: ring 9s forwards; }
+  @keyframes ring { 0%, 54% { opacity: 0; clip-path: inset(0 100% 0 0); } 62%, 100% { opacity: 1; clip-path: inset(0 0 0 0); } }
+  .pointer { position: absolute; width: 26px; height: 26px; z-index: 3; left: 50%; top: 40%; }
   .bubble {
-    position: absolute; left: 30%; top: 86%; background: #15171c; color: #fff; font-size: 11.5px;
-    padding: 7px 12px; border-radius: 8px; opacity: 0; animation: bubble 9s infinite; white-space: nowrap;
+    position: absolute; z-index: 3; background: #15171c; color: #fff; font-size: 11.5px;
+    padding: 7px 12px; border-radius: 8px; opacity: 0; white-space: nowrap;
   }
-  @keyframes bubble { 0%, 60% { opacity: 0; } 64%, 92% { opacity: 1; } 100% { opacity: 0; } }
+  .is-on .bubble { animation: bubble 9s forwards; }
+  @keyframes bubble { 0%, 62% { opacity: 0; } 66%, 100% { opacity: 1; } }
+
+  /* 1 · form */
+  .form { padding: 16px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .form label { display: block; color: #555; margin-bottom: 3px; font-size: 11px; }
+  .field { height: 26px; border: 1px solid #c7ccd3; border-radius: 4px; padding: 0 8px; display: flex; align-items: center; color: #111; white-space: nowrap; overflow: hidden; }
+  .submit { grid-column: 1 / -1; justify-self: start; margin-top: 4px; background: #c2410c; color: #fff; border-radius: 4px; padding: 6px 14px; font-weight: 600; position: relative; }
+  .s1 .bubble { left: 30%; top: 86%; }
+  .is-on.s1 .pointer { animation: p1 9s ease-in-out forwards; }
+  @keyframes p1 { 0%, 28% { left: 30%; top: 46%; } 40% { left: 62%; top: 52%; } 52%, 100% { left: 20%; top: 80%; } }
+
+  /* 2 · files */
+  .files { list-style: none; margin: 0; padding: 6px 0; }
+  .files li { display: grid; grid-template-columns: 22px 1fr 70px; align-items: center; padding: 6px 14px; overflow: hidden; }
+  .files li + li { border-top: 1px solid #f0f1f3; }
+  .ico { display: inline-block; flex: none; width: 14px; height: 17px; border-radius: 2px; background: #9aa3ae; }
+  .pdf { background: #d64541; }
+  .dir { width: 17px; height: 13px; background: #e8b931; border-radius: 2px; }
+  .files .meta { color: #8a919b; font-size: 11px; text-align: right; }
+  .files .new { background: #eef3ff; }
+  .s2 .bubble { left: 34%; top: 84%; }
+  .is-on.s2 .pointer { animation: p2 9s ease-in-out forwards; }
+  @keyframes p2 { 0%, 28% { left: 60%; top: 60%; } 36% { left: 30%; top: 38%; } 44% { left: 30%; top: 56%; } 52%, 100% { left: 26%; top: 30%; } }
+
+  /* 3 · find a folder */
+  .search { margin: 12px 14px 4px; height: 28px; border: 1px solid #c7ccd3; border-radius: 6px; display: flex; align-items: center; padding: 0 10px; color: #111; }
+  .search::before { content: ""; width: 9px; height: 9px; border: 1.6px solid #6b7280; border-radius: 50%; margin-right: 8px; }
+  .results { list-style: none; margin: 6px 0 0; padding: 0; }
+  .results li { padding: 7px 14px; display: flex; gap: 10px; align-items: center; }
+  .results .path { color: #8a919b; font-size: 11px; }
+  .found { position: relative; }
+  .s3 .bubble { left: 18%; top: 80%; }
+  .is-on.s3 .pointer { animation: p3 9s ease-in-out forwards; }
+  @keyframes p3 { 0%, 28% { left: 66%; top: 70%; } 40% { left: 40%; top: 31%; } 54%, 100% { left: 27%; top: 42%; } }
+
+  /* 4 · table to spreadsheet */
+  .split { position: absolute; inset: 28px 0 0; display: grid; grid-template-columns: 1fr 1fr; }
+  .split > div + div { border-left: 1px solid #e3e6ea; }
+  .split h4 { margin: 10px 12px 6px; font-size: 11.5px; color: #555; font-weight: 600; }
+  .grid { border-collapse: collapse; margin: 0 12px; width: calc(100% - 24px); font-size: 11.5px; }
+  .grid td { border: 1px solid #e3e6ea; padding: 5px 8px; height: 25px; }
+  .grid td + td { text-align: right; }
+  .sheet td { border-color: #d6dbe2; }
+  .sheet tr:first-child td { background: #f4f6f8; color: #6b7280; }
+  .copied { position: relative; }
+  .s4 .bubble { left: 46%; top: 84%; }
+  .is-on.s4 .pointer { animation: p4 9s ease-in-out forwards; }
+  @keyframes p4 { 0%, 28% { left: 22%; top: 44%; } 38% { left: 36%; top: 64%; } 50%, 100% { left: 70%; top: 46%; } }
+
+  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+  .tabs button {
+    font: 500 13.5px var(--sans); color: var(--ink-2); background: transparent; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px;
+  }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .caption { font-size: 13px; color: var(--ink-2); margin-top: 12px; text-align: center; }
 
   /* sections */
@@ -167,16 +224,30 @@
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    .field span, .ring, .bubble { opacity: 1; clip-path: none; }
+    .appear, .ring, .bubble { opacity: 1; clip-path: none; }
+    .leave { display: none; }
     .said { max-width: none; }
-    .pointer { left: 20%; top: 83%; }
+    .s1 .pointer { left: 20%; top: 80%; } .s2 .pointer { left: 26%; top: 30%; }
+    .s3 .pointer { left: 27%; top: 42%; } .s4 .pointer { left: 70%; top: 46%; }
   }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="pointer-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.8" stdDeviation="1.3" flood-color="#000" flood-opacity=".3"/></filter>
+    <!-- SkyFall's own pointer, traced from the overlay's drawing code: a broad rounded arrowhead, white keyline, soft shadow -->
+    <symbol id="skyfall-pointer" viewBox="-3 -3 26 26">
+      <g filter="url(#pointer-shadow)">
+        <path d="M1.6 1.6 L18 6.5 L10 10 L6.5 18 Z" fill="#fff" stroke="#fff" stroke-width="5.5" stroke-linejoin="round"/>
+        <path d="M1.6 1.6 L18 6.5 L10 10 L6.5 18 Z" fill="#050507" stroke="#050507" stroke-width="2.9" stroke-linejoin="round"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
 <header class="wrap bar">
   <a class="brand" href="#">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#17150f"/><path d="M11 9.5 L22 16 L16.6 17.4 L19.4 23.4 L16.9 24.5 L14.1 18.6 L11 22 Z" fill="#f3efe6"/></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#17150f"/><path d="M9.6 9.6 L22 13.3 L16 16 L13.3 22 Z" fill="#f3efe6" stroke="#f3efe6" stroke-width="2" stroke-linejoin="round"/></svg>
     SkyFall
   </a>
   <nav aria-label="Sections">
@@ -199,26 +270,87 @@
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m0 0-4.5-4.5M10 13l4.5-4.5M3 17h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Download for Windows
         </a>
-        <p class="fine"><span data-release>Version 0.1.0 · 79 MB zip</span><br>No installer. Unzip and run.</p>
+        <p class="fine"><span data-release>Version 0.1.1 · 133 MB zip</span><br>No installer. Unzip and run.</p>
       </div>
     </div>
     <figure style="margin:0">
-      <div class="scene" role="img" aria-label="Illustration: SkyFall hears 'fill this in with my details', types into a sign-up form, and circles the Register button to ask before sending.">
-        <div class="capsule"><span class="orb"></span><span class="said">“Fill this in with my details, but don’t send it yet”</span></div>
-        <div class="win">
-          <div class="titlebar">Create your account</div>
-          <div class="form">
-            <div><label>First name</label><div class="field f1"><span>Ada</span></div></div>
-            <div><label>Last name</label><div class="field f2"><span>Lovelace</span></div></div>
-            <div><label>Email</label><div class="field f3"><span>ada@example.com</span></div></div>
-            <div><label>City</label><div class="field f4"><span>London</span></div></div>
-            <div class="submit">Register<span class="ring"></span></div>
+      <div class="scene" role="img" aria-label="Illustrations of SkyFall at work: filling in a form, sorting downloads into a folder, finding a saved folder, and copying a price table into a spreadsheet.">
+        <div class="story s1 is-on">
+          <div class="capsule"><span class="orb"></span><span class="said">“Fill this in with my details, but don’t send it yet”</span></div>
+          <div class="win">
+            <div class="titlebar">Create your account</div>
+            <div class="form">
+              <div><label>First name</label><div class="field"><span class="appear">Ada</span></div></div>
+              <div><label>Last name</label><div class="field"><span class="appear" style="--at:.2s">Lovelace</span></div></div>
+              <div><label>Email</label><div class="field"><span class="appear" style="--at:.4s">ada@example.com</span></div></div>
+              <div><label>City</label><div class="field"><span class="appear" style="--at:.6s">London</span></div></div>
+              <div class="submit">Register<span class="ring"></span></div>
+            </div>
           </div>
+          <svg class="pointer"><use href="#skyfall-pointer"/></svg>
+          <div class="bubble">All filled in. Say “send it” when you’re ready.</div>
         </div>
-        <svg class="pointer" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5 L20 12 L12.3 13.8 L16.4 21 L13.3 22.4 L9.4 15.2 L4 20 Z" fill="#1d45d8" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
-        <div class="bubble">All filled in. Say “send it” when you’re ready.</div>
+        <div class="story s2">
+          <div class="capsule"><span class="orb"></span><span class="said">“Put every PDF in Downloads into a new Invoices folder”</span></div>
+          <div class="win">
+            <div class="titlebar">Downloads</div>
+            <ul class="files">
+              <li class="new appear" style="--at:.9s"><span class="ico dir"></span>Invoices<span class="meta">3 files</span></li>
+              <li class="leave"><span class="ico pdf"></span>invoice-march.pdf<span class="meta">212 KB</span></li>
+              <li><span class="ico"></span>IMG_2031.jpg<span class="meta">3.1 MB</span></li>
+              <li class="leave" style="--at:.3s"><span class="ico pdf"></span>invoice-april.pdf<span class="meta">198 KB</span></li>
+              <li><span class="ico"></span>setup-tools.exe<span class="meta">48 MB</span></li>
+              <li class="leave" style="--at:.6s"><span class="ico pdf"></span>receipt-store.pdf<span class="meta">64 KB</span></li>
+              <li><span class="ico"></span>notes.txt<span class="meta">2 KB</span></li>
+            </ul>
+          </div>
+          <svg class="pointer"><use href="#skyfall-pointer"/></svg>
+          <div class="bubble">Moved 3 PDFs into Invoices. Nothing else touched.</div>
+        </div>
+        <div class="story s3">
+          <div class="capsule"><span class="orb"></span><span class="said">“Where did I save my tax papers?”</span></div>
+          <div class="win">
+            <div class="titlebar">File Explorer</div>
+            <div class="search"><span class="appear">tax</span></div>
+            <ul class="results">
+              <li class="appear" style="--at:.3s"><span class="ico dir"></span><span class="found">Taxes 2025<span class="ring"></span></span><span class="path">Documents › Finance</span></li>
+              <li class="appear" style="--at:.45s"><span class="ico dir"></span>Taxes 2024<span class="path">Documents › Finance › Old</span></li>
+              <li class="appear" style="--at:.6s"><span class="ico"></span>tax-receipt.jpg<span class="path">Downloads</span></li>
+            </ul>
+          </div>
+          <svg class="pointer"><use href="#skyfall-pointer"/></svg>
+          <div class="bubble">In Documents › Finance › Taxes 2025. Shall I open it?</div>
+        </div>
+        <div class="story s4">
+          <div class="capsule"><span class="orb"></span><span class="said">“Copy these prices into a new spreadsheet”</span></div>
+          <div class="win">
+            <div class="titlebar">Store prices · Book1</div>
+            <div class="split">
+              <div>
+                <h4>Web page</h4>
+                <table class="grid"><tr><td>Desk lamp</td><td>$24.00</td></tr><tr><td>Chair mat</td><td>$39.50</td></tr><tr><td>Monitor arm</td><td>$61.99</td></tr><tr><td>Cable tray</td><td>$17.25</td></tr></table>
+              </div>
+              <div>
+                <h4>Book1</h4>
+                <table class="grid sheet"><tr><td>A</td><td>B</td></tr>
+                  <tr><td><span class="appear">Desk lamp</span></td><td><span class="appear">24.00</span></td></tr>
+                  <tr><td><span class="appear" style="--at:.25s">Chair mat</span></td><td><span class="appear" style="--at:.25s">39.50</span></td></tr>
+                  <tr><td><span class="appear" style="--at:.5s">Monitor arm</span></td><td><span class="appear" style="--at:.5s">61.99</span></td></tr>
+                  <tr><td class="copied"><span class="appear" style="--at:.75s">Cable tray</span></td><td><span class="appear" style="--at:.75s">17.25</span></td></tr></table>
+              </div>
+            </div>
+          </div>
+          <svg class="pointer"><use href="#skyfall-pointer"/></svg>
+          <div class="bubble">Copied 4 rows into Book1.</div>
+        </div>
       </div>
-      <figcaption class="caption">Illustration of a typical request. Your own apps, your own words.</figcaption>
+      <div class="tabs" role="tablist" aria-label="Examples">
+        <button role="tab" aria-selected="true" data-story="0">Fill a form</button>
+        <button role="tab" aria-selected="false" data-story="1">Sort downloads</button>
+        <button role="tab" aria-selected="false" data-story="2">Find a folder</button>
+        <button role="tab" aria-selected="false" data-story="3">Copy a table</button>
+      </div>
+      <figcaption class="caption">Illustrations of typical requests. The pointer is SkyFall’s own; yours stays free.</figcaption>
     </figure>
   </div>
 
@@ -312,6 +444,20 @@
 </footer>
 
 <script>
+  // Example stories: rotate every 9 s; a click picks one and stops the rotation.
+  const stories = [...document.querySelectorAll(".story")];
+  const tabs = [...document.querySelectorAll("[data-story]")];
+  let current = 0, timer = null;
+  function show(n) {
+    current = n;
+    stories.forEach((s, i) => s.classList.toggle("is-on", i === n));
+    tabs.forEach((t, i) => t.setAttribute("aria-selected", String(i === n)));
+  }
+  tabs.forEach((t, i) => t.addEventListener("click", () => { clearInterval(timer); show(i); }));
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    timer = setInterval(() => show((current + 1) % stories.length), 10000);
+  }
+
   // Point the buttons straight at the newest zip, so one click downloads it.
   fetch("https://api.github.com/repos/prathameshkadam130404/SkyFall/releases/latest")
     .then(r => r.ok ? r.json() : null)

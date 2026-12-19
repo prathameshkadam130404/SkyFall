@@ -25,7 +25,8 @@
 param(
     [string]$PythonHome = "",
     [string]$SitePackages = "",
-    [string]$Version = ""
+    [string]$Version = "",
+    [string]$OutDir = ""
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -50,7 +51,7 @@ if (-not $Version) {
     $Version = (Select-String -Path (Join-Path $root "pyproject.toml") -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
 }
 $dist = Join-Path $root "dist"
-$out = Join-Path $dist "SkyFall"
+$out = if ($OutDir) { $OutDir } else { Join-Path $dist "SkyFall" }
 $zip = Join-Path $dist "SkyFall-$Version-win-x64.zip"
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 New-Item -ItemType Directory -Force $out, (Join-Path $out "config") | Out-Null
@@ -91,6 +92,48 @@ if ($SitePackages) {
     Invoke-Checked "uv pip install" { uv pip install --python (Join-Path $runtime "python.exe") --target $site -r $requirements }
     Remove-Item $requirements
 }
+
+Write-Host "    Adding the small local speech models..."
+# Smart Turn v3 (BSD-2, 8 MB) hears when you've finished speaking; Vosk small English
+# (Apache 2.0, 68 MB) gives instant local transcripts for quick commands. Copied from this PC's
+# .toolchain\models when present, otherwise downloaded and checked against pinned hashes.
+$models = Join-Path $out ".toolchain\models"
+$localModels = Join-Path $root ".toolchain\models"
+$cache = Join-Path $dist "downloads"
+New-Item -ItemType Directory -Force $models, $cache | Out-Null
+function Get-Pinned([string]$url, [string]$file, [string]$sha) {
+    $path = Join-Path $cache $file
+    if (-not (Test-Path $path)) { Invoke-WebRequest $url -OutFile $path -UseBasicParsing }
+    if ((Get-FileHash $path -Algorithm SHA256).Hash.ToLower() -ne $sha) { Remove-Item $path; throw "$file failed its checksum" }
+    return $path
+}
+$turn = Join-Path $models "smart-turn-v3"
+New-Item -ItemType Directory -Force $turn | Out-Null
+$turnLocal = Join-Path $localModels "smart-turn-v3\smart-turn-v3.2-cpu.onnx"
+if (Test-Path $turnLocal) { Copy-Item $turnLocal $turn }
+else {
+    Copy-Item (Get-Pinned "https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/main/smart-turn-v3.2-cpu.onnx" "smart-turn-v3.2-cpu.onnx" "2bb026316b14a660486a75b1733cd3fbab8c2fd0314dc9af7be49f8cca967e4f") $turn
+}
+$vosk = "vosk-model-small-en-us-0.15"
+$voskLocal = Join-Path $localModels $vosk
+if (Test-Path $voskLocal) { Copy-Tree $voskLocal (Join-Path $models $vosk) @() }
+else {
+    $voskZip = Get-Pinned "https://alphacephei.com/vosk/models/$vosk.zip" "$vosk.zip" "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498"
+    Expand-Archive $voskZip -DestinationPath $models -Force
+}
+
+# The 2.3 GB on-device click model is optional; this one-click script installs it.
+$installer = @"
+@echo off
+rem Downloads SkyFall's optional on-device click model (MAI-UI-2B, 2.3 GB) and llama.cpp.
+rem Every file is checked against a pinned SHA-256 before use. Restart SkyFall afterwards.
+cd /d "%~dp0"
+set PYTHONPATH=%~dp0python
+set PYTHONNOUSERSITE=1
+runtime\python.exe -m skyfall_brain.model_setup
+pause
+"@
+Set-Content -Path (Join-Path $out "Install offline click model.cmd") -Value $installer -Encoding ascii
 
 Write-Host "4/4 Zipping..."
 if (Test-Path $zip) { Remove-Item $zip }
