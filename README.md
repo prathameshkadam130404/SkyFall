@@ -1,12 +1,36 @@
 # SkyFall
 
+<p align="center">
+  <a href="https://prathameshkadam130404.github.io/SkyFall/"><img src="docs/assets/hero.png" alt="SkyFall website: Talk to your PC. Watch it work." width="900"></a>
+</p>
+
+<p align="center">
+  <a href="https://prathameshkadam130404.github.io/SkyFall/"><b>Website</b></a> ·
+  <a href="https://github.com/prathameshkadam130404/SkyFall/releases/latest"><b>Download for Windows</b></a> ·
+  <a href="docs/INSTALL.md">Install guide</a>
+</p>
+
 A voice assistant for Windows that sees your screen and uses your apps for you. Talk to it the
 way you'd talk to someone sitting next to you: "snap this to the left", "fill in this form",
 "open the second result", "what does this error mean?". It answers out loud, points at what
 it means, and does the clicking and typing while you watch. Move your mouse at any time and it
 stops.
 
-**[Download for Windows](../../releases/latest)** · **[Install guide](docs/INSTALL.md)** · [Developer notes](docs/DEVELOPMENT.md)
+[Developer notes](docs/DEVELOPMENT.md)
+
+## Using it, step by step (no technical knowledge needed)
+
+1. **Download.** Go to the [website](https://prathameshkadam130404.github.io/SkyFall/) and click
+   **Download for Windows**, or download the zip from [Releases](https://github.com/prathameshkadam130404/SkyFall/releases/latest).
+2. **Unzip.** Right-click the downloaded file, choose **Extract All**, and pick a folder such as
+   *Documents*.
+3. **Open it.** Double-click **SkyFall.exe** in that folder. If Windows says "Windows protected
+   your PC", click **More info**, then **Run anyway**.
+4. **Add a free key.** Open https://aistudio.google.com/apikey, sign in with Google, click
+   **Create API key**, copy it and paste it into SkyFall's Setup window.
+5. **Talk.** Press **Ctrl + Space** and say what you want, like "minimize everything" or "fill
+   in this form with my details". Press Ctrl + Space again to stop listening.
+6. **Stop it any time.** Move your mouse or press **Esc** twice.
 
 ## What it does
 
@@ -22,7 +46,7 @@ stops.
 
 ## Get started
 
-1. Download `SkyFall-<version>-win-x64.zip` from [Releases](../../releases/latest) and unzip it.
+1. Download `SkyFall-<version>-win-x64.zip` from [Releases](https://github.com/prathameshkadam130404/SkyFall/releases/latest) and unzip it.
 2. Run `SkyFall.exe`.
 3. Paste a free Gemini API key from https://aistudio.google.com/apikey into Setup.
 4. Press **Ctrl+Space** and talk.

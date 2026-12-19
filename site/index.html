@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkyFall — talk to your Windows PC</title>
+<meta name="description" content="SkyFall is a free voice assistant for Windows that sees your screen and uses your apps for you. Say what you want; watch it happen.">
+<meta property="og:title" content="SkyFall — talk to your Windows PC">
+<meta property="og:description" content="A free voice assistant for Windows that sees your screen and uses your apps for you.">
+<meta property="og:image" content="https://prathameshkadam130404.github.io/SkyFall/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --paper: #f3efe6;
+    --paper-2: #e9e3d6;
+    --ink: #17150f;
+    --ink-2: #4a463c;
+    --line: #cfc7b5;
+    --signal: #1d45d8;
+    --signal-ink: #ffffff;
+    --mark: #e0531f;
+    --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    --wrap: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 28px; }
+  :focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; border-radius: 4px; }
+
+  /* top bar */
+  .bar { display: flex; align-items: center; justify-content: space-between; padding-block: 22px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -0.01em; text-decoration: none; font-size: 18px; }
+  .brand svg { width: 26px; height: 26px; }
+  .bar nav { display: flex; gap: 26px; font-size: 15px; }
+  .bar nav a { text-decoration: none; color: var(--ink-2); }
+  .bar nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+  /* hero */
+  .hero { padding-block: 64px 40px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+  .kicker { font: 600 13px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 22px; }
+  h1 {
+    font: 400 clamp(42px, 5.2vw, 68px)/1 var(--serif);
+    letter-spacing: -0.025em;
+    margin: 0 0 26px;
+  }
+  h1 em { font-style: italic; color: var(--signal); }
+  .lede { font-size: 20px; line-height: 1.5; color: var(--ink-2); max-width: 30em; margin: 0 0 34px; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--ink); color: var(--paper);
+    padding: 17px 26px; border-radius: 999px;
+    font-weight: 600; font-size: 17px; text-decoration: none;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .btn:hover { background: var(--signal); transform: translateY(-1px); }
+  .btn svg { width: 18px; height: 18px; }
+  .fine { font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+  .fine a { text-underline-offset: 3px; }
+
+  /* the scene: an illustration of SkyFall at work */
+  .scene {
+    position: relative; aspect-ratio: 16 / 11; border-radius: 14px; overflow: hidden;
+    background: #dfe4ea; border: 1px solid var(--line);
+    box-shadow: 0 30px 60px -30px rgba(23, 21, 15, .45);
+  }
+  .win {
+    position: absolute; left: 7%; top: 16%; width: 86%; height: 76%;
+    background: #fff; border-radius: 8px; border: 1px solid #c9ced6;
+    font-size: 11.5px; color: #333;
+  }
+  .win .titlebar { height: 26px; border-bottom: 1px solid #e3e6ea; display: flex; align-items: center; padding: 0 10px; color: #6b7280; font-size: 11px; }
+  .form { padding: 16px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .form label { display: block; color: #555; margin-bottom: 3px; font-size: 10.5px; }
+  .field { height: 24px; border: 1px solid #c7ccd3; border-radius: 4px; padding: 0 7px; display: flex; align-items: center; color: #111; overflow: hidden; white-space: nowrap; }
+  .field span { opacity: 0; animation: type 9s infinite; }
+  .f2 span { animation-delay: .25s; } .f3 span { animation-delay: .5s; } .f4 span { animation-delay: .75s; }
+  @keyframes type { 0%, 30% { opacity: 0; } 34%, 92% { opacity: 1; } 100% { opacity: 0; } }
+  .submit { grid-column: 1 / -1; justify-self: start; margin-top: 4px; background: #c2410c; color: #fff; border-radius: 4px; padding: 6px 14px; font-weight: 600; position: relative; }
+  .ring {
+    position: absolute; inset: -7px -10px; border: 2.5px solid var(--mark); border-radius: 50%;
+    transform: rotate(-3deg); opacity: 0; animation: ring 9s infinite;
+  }
+  @keyframes ring { 0%, 52% { opacity: 0; clip-path: inset(0 100% 0 0); } 60%, 92% { opacity: 1; clip-path: inset(0 0 0 0); } 100% { opacity: 0; } }
+  .capsule {
+    position: absolute; top: 4%; left: 50%; transform: translateX(-50%);
+    background: #15171c; color: #f2f2f2; border-radius: 999px; padding: 7px 14px 7px 10px;
+    display: flex; align-items: center; gap: 8px; font-size: 11.5px; white-space: nowrap;
+  }
+  .orb { width: 12px; height: 12px; border-radius: 50%; background: #4f7cff; box-shadow: 0 0 0 0 rgba(79,124,255,.6); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(79,124,255,0); } 100% { box-shadow: 0 0 0 0 rgba(79,124,255,0); } }
+  .said { overflow: hidden; display: inline-block; max-width: 0; animation: said 9s infinite steps(46); }
+  @keyframes said { 0% { max-width: 0; } 26%, 94% { max-width: 340px; } 100% { max-width: 0; } }
+  .pointer { position: absolute; width: 22px; height: 22px; left: 30%; top: 46%; animation: move 9s infinite ease-in-out; }
+  @keyframes move { 0%, 28% { left: 30%; top: 46%; } 40% { left: 62%; top: 52%; } 50%, 92% { left: 20%; top: 83%; } 100% { left: 30%; top: 46%; } }
+  .bubble {
+    position: absolute; left: 30%; top: 86%; background: #15171c; color: #fff; font-size: 11px;
+    padding: 6px 10px; border-radius: 8px; opacity: 0; animation: bubble 9s infinite; white-space: nowrap;
+  }
+  @keyframes bubble { 0%, 60% { opacity: 0; } 64%, 92% { opacity: 1; } 100% { opacity: 0; } }
+  .caption { font-size: 13px; color: var(--ink-2); margin-top: 12px; text-align: center; }
+
+  /* sections */
+  section { padding: 84px 0; border-top: 1px solid var(--line); }
+  h2 { font: 400 clamp(32px, 4vw, 46px)/1.08 var(--serif); letter-spacing: -0.02em; margin: 0 0 18px; }
+  .intro { color: var(--ink-2); font-size: 19px; max-width: 34em; margin: 0 0 48px; }
+
+  /* say it */
+  .says { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .says li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 110px; gap: 28px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .says q { font: italic 400 24px/1.3 var(--serif); quotes: "“" "”"; }
+  .says .does { color: var(--ink-2); }
+  .says .speed { font: 13px var(--mono); color: var(--ink-2); text-align: right; }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; counter-reset: step; }
+  .step { padding: 0 32px 0 0; counter-increment: step; }
+  .step + .step { padding-left: 32px; border-left: 1px solid var(--line); }
+  .step::before { content: counter(step); display: block; font: 400 64px/1 var(--serif); color: var(--signal); margin-bottom: 16px; }
+  .step h3 { font-size: 20px; margin: 0 0 10px; letter-spacing: -0.01em; }
+  .step p { margin: 0 0 10px; color: var(--ink-2); }
+  .note { margin-top: 44px; background: var(--paper-2); border-radius: 10px; padding: 20px 24px; font-size: 15.5px; color: var(--ink-2); }
+  .note strong { color: var(--ink); }
+  kbd { font: 600 13px var(--mono); background: #fff; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; color: var(--ink); }
+
+  /* control + privacy */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .rules { list-style: none; padding: 0; margin: 0; }
+  .rules li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .rules b { display: block; font-weight: 650; margin-bottom: 2px; }
+  .rules span { color: var(--ink-2); }
+
+  /* faq */
+  details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+  details:first-of-type { border-top: 1px solid var(--ink); }
+  summary { cursor: pointer; font-size: 19px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 20px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font: 400 26px/1 var(--serif); color: var(--signal); }
+  details[open] summary::after { content: "−"; }
+  details p { color: var(--ink-2); margin: 12px 0 0; max-width: 46em; }
+
+  /* closing */
+  .closing { text-align: center; padding: 110px 0; }
+  .closing h2 { font-size: clamp(38px, 5vw, 60px); margin-bottom: 30px; }
+  .closing .cta { justify-content: center; }
+  footer { border-top: 1px solid var(--line); padding: 30px 0 46px; font-size: 14px; color: var(--ink-2); }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+
+  @media (max-width: 880px) {
+    .hero { grid-template-columns: 1fr; padding-block: 28px 40px; gap: 40px; }
+    .says li { grid-template-columns: 1fr; gap: 4px; }
+    .says .speed { text-align: left; }
+    .steps { grid-template-columns: 1fr; gap: 36px; }
+    .step, .step + .step { padding: 0; border: 0; }
+    .two { grid-template-columns: 1fr; gap: 40px; }
+    .bar nav { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .field span, .ring, .bubble { opacity: 1; clip-path: none; }
+    .said { max-width: none; }
+    .pointer { left: 20%; top: 83%; }
+  }
+</style>
+</head>
+<body>
+<header class="wrap bar">
+  <a class="brand" href="#">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#17150f"/><path d="M11 9.5 L22 16 L16.6 17.4 L19.4 23.4 L16.9 24.5 L14.1 18.6 L11 22 Z" fill="#f3efe6"/></svg>
+    SkyFall
+  </a>
+  <nav aria-label="Sections">
+    <a href="#what">What it does</a>
+    <a href="#start">Get started</a>
+    <a href="#control">Safety</a>
+    <a href="#faq">Questions</a>
+    <a href="https://github.com/prathameshkadam130404/SkyFall">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <p class="kicker">Free · Windows 10 and 11</p>
+      <h1>Talk to your PC.<br><em>Watch it work.</em></h1>
+      <p class="lede">SkyFall is a voice assistant that sees your screen and uses your apps for you. Ask it to fill in a form, tidy your windows or explain an error, and it does the clicking and typing while you watch.</p>
+      <div class="cta">
+        <a class="btn" data-download href="https://github.com/prathameshkadam130404/SkyFall/releases/latest">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m0 0-4.5-4.5M10 13l4.5-4.5M3 17h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download for Windows
+        </a>
+        <p class="fine"><span data-release>Version 0.1.0 · 83 MB zip</span><br>No installer. Unzip and run.</p>
+      </div>
+    </div>
+    <figure style="margin:0">
+      <div class="scene" role="img" aria-label="Illustration: SkyFall hears 'fill this in with my details', types into a sign-up form, and circles the Register button to ask before sending.">
+        <div class="capsule"><span class="orb"></span><span class="said">“Fill this in with my details, but don’t send it yet”</span></div>
+        <div class="win">
+          <div class="titlebar">Create your account</div>
+          <div class="form">
+            <div><label>First name</label><div class="field f1"><span>Ada</span></div></div>
+            <div><label>Last name</label><div class="field f2"><span>Lovelace</span></div></div>
+            <div><label>Email</label><div class="field f3"><span>ada@example.com</span></div></div>
+            <div><label>City</label><div class="field f4"><span>London</span></div></div>
+            <div class="submit">Register<span class="ring"></span></div>
+          </div>
+        </div>
+        <svg class="pointer" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5 L20 12 L12.3 13.8 L16.4 21 L13.3 22.4 L9.4 15.2 L4 20 Z" fill="#1d45d8" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        <div class="bubble">All filled in. Say “send it” when you’re ready.</div>
+      </div>
+      <figcaption class="caption">Illustration of a typical request. Your own apps, your own words.</figcaption>
+    </figure>
+  </div>
+
+  <section id="what">
+    <div class="wrap">
+      <h2>Say it the way you’d say it to a person.</h2>
+      <p class="intro">No commands to learn. Point at things, change your mind halfway, correct it (“no, the blue one”). SkyFall answers out loud and shows you what it means on screen.</p>
+      <ul class="says">
+        <li><q>Minimize everything</q><span class="does">Clears your desktop.</span><span class="speed">instant</span></li>
+        <li><q>Put this on the left and Chrome on the right</q><span class="does">Snaps both windows side by side.</span><span class="speed">instant</span></li>
+        <li><q>Fill in this form with my details</q><span class="does">Fills every field in one go, then waits for you before submitting.</span><span class="speed">a few seconds</span></li>
+        <li><q>Search for blue widgets and open the second one</q><span class="does">Types the search, reads the results, opens the right one.</span><span class="speed">a few seconds</span></li>
+        <li><q>What does this error mean?</q><span class="does">Reads the screen and explains it in plain words.</span><span class="speed">about a second</span></li>
+        <li><q>Circle the download button</q><span class="does">Draws on the screen to show you, without clicking anything.</span><span class="speed">about a second</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="wrap">
+      <h2>Up and running in three minutes.</h2>
+      <p class="intro">Nothing to install, no account to create with us. You only need a free key from Google, which powers SkyFall’s voice and vision.</p>
+      <div class="steps">
+        <div class="step">
+          <h3>Download and unzip</h3>
+          <p>Get the zip above. Right-click it, choose <b>Extract All</b>, and pick a folder such as <i>Documents</i>.</p>
+        </div>
+        <div class="step">
+          <h3>Open SkyFall.exe</h3>
+          <p>If Windows shows “Windows protected your PC”, click <b>More info</b>, then <b>Run anyway</b>. That message appears for any app that isn’t from a big publisher.</p>
+        </div>
+        <div class="step">
+          <h3>Paste a free key</h3>
+          <p>Visit <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a>, sign in with Google, click <b>Create API key</b> and paste it into SkyFall’s Setup window.</p>
+        </div>
+      </div>
+      <p class="note"><strong>Then just talk.</strong> Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> and say what you want. Press it again to stop listening. You can also click the bar at the top of your screen and type instead. The full guide, with fixes for common problems, is <a href="https://github.com/prathameshkadam130404/SkyFall/blob/main/docs/INSTALL.md">here</a>.</p>
+    </div>
+  </section>
+
+  <section id="control">
+    <div class="wrap two">
+      <div>
+        <h2>You stay in charge.</h2>
+        <ul class="rules">
+          <li><b>Your mouse always wins.</b><span>Move it, or press Esc twice, and SkyFall stops at once.</span></li>
+          <li><b>It asks before anything final.</b><span>Sending, submitting, buying or deleting waits for your OK.</span></li>
+          <li><b>You can see everything it does.</b><span>Its own pointer moves where it works, so nothing happens out of sight.</span></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Your screen stays yours.</h2>
+        <ul class="rules">
+          <li><b>Only while it’s listening.</b><span>Your voice and screen go to Google’s Gemini service, under your own key, only while SkyFall is on.</span></li>
+          <li><b>Nothing comes to us.</b><span>There’s no SkyFall server and no account. Settings and memory stay in the folder you unzipped.</span></li>
+          <li><b>Open source.</b><span>Every line is on <a href="https://github.com/prathameshkadam130404/SkyFall">GitHub</a> for anyone to check.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <details><summary>Is it really free?</summary><p>Yes. SkyFall is free and open source. Google’s free Gemini key covers everyday use; if you use it heavily you may hit Google’s per-minute limit and need to wait a moment, or turn on billing in your Google account.</p></details>
+      <details><summary>Do I need a powerful computer?</summary><p>No. Any Windows 10 or 11 PC (64-bit) with a microphone works. The thinking happens on Google’s servers, so no graphics card is needed.</p></details>
+      <details><summary>How fast is it?</summary><p>Window commands, scrolling and switching apps happen instantly on your PC. Jobs that need it to look and decide, like a form or a website, take a second or two per step, because each step is checked with Google’s model. It gets quicker at things it has done before.</p></details>
+      <details><summary>What if it does the wrong thing?</summary><p>Move your mouse to stop it, then tell it what you meant (“no, the other button”). It corrects itself and remembers for next time.</p></details>
+      <details><summary>How do I uninstall it?</summary><p>Quit SkyFall from its icon in the taskbar tray and delete the folder. It doesn’t install anything else.</p></details>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <h2>Your PC, at the speed of saying it.</h2>
+      <div class="cta">
+        <a class="btn" data-download href="https://github.com/prathameshkadam130404/SkyFall/releases/latest">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m0 0-4.5-4.5M10 13l4.5-4.5M3 17h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download for Windows
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>SkyFall · free and open source</span>
+    <span><a href="https://github.com/prathameshkadam130404/SkyFall">Source on GitHub</a> · <a href="https://github.com/prathameshkadam130404/SkyFall/issues">Report a problem</a></span>
+  </div>
+</footer>
+
+<script>
+  // Point the buttons straight at the newest zip, so one click downloads it.
+  fetch("https://api.github.com/repos/prathameshkadam130404/SkyFall/releases/latest")
+    .then(r => r.ok ? r.json() : null)
+    .then(release => {
+      const zip = release && release.assets.find(a => a.name.endsWith(".zip"));
+      if (!zip) return;
+      document.querySelectorAll("[data-download]").forEach(a => { a.href = zip.browser_download_url; });
+      const mb = Math.round(zip.size / 1048576);
+      document.querySelector("[data-release]").textContent = `Version ${release.tag_name.replace(/^v/, "")} · ${mb} MB zip`;
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>
