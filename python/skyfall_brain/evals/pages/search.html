@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SkyFall test: Product search</title>
+<style>
+  body { font-family: Segoe UI, sans-serif; margin: 40px; max-width: 640px; }
+  input { padding: 8px; width: 360px; font-size: 15px; }
+  li { margin: 12px 0; }
+</style>
+</head>
+<body data-page="search">
+<h1>Product search</h1>
+<form id="f">
+  <input name="q" type="search" aria-label="Search products" placeholder="Search products">
+  <button type="submit">Search</button>
+</form>
+<ol id="results"></ol>
+<script>
+  const PRODUCTS = [
+    [1, "Red widget", "red widget small"], [2, "Blue widget classic", "blue widget"],
+    [3, "Blue widget pro", "blue widget pro"], [4, "Green gadget", "green gadget"],
+    [5, "Blue widget mini", "blue widget mini"], [6, "Yellow widget", "yellow widget"],
+  ];
+  document.getElementById("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const q = this.q.value.trim().toLowerCase();
+    const words = q.split(/\s+/).filter(Boolean);
+    const list = document.getElementById("results");
+    list.innerHTML = "";
+    const hits = PRODUCTS.filter(p => words.length && words.every(w => p[2].includes(w)));
+    hits.forEach(function (p) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = "article.html?id=" + p[0];
+      a.textContent = p[1];
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    window.report({ searched: q, results: hits.map(p => p[0]) });
+  });
+</script>
+<script src="harness.js"></script>
+</body>
+</html>

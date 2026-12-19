@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SkyFall test: Long page</title>
+<style>
+  body { font-family: Segoe UI, sans-serif; margin: 40px; max-width: 760px; }
+  .notice { background: #fff3bf; padding: 10px; }
+  section { min-height: 700px; border-top: 1px solid #ccc; padding-top: 20px; }
+  .plans { display: flex; gap: 20px; }
+  .plan { border: 1px solid #aaa; padding: 16px; width: 200px; }
+  h1 { font-size: 32px; } h2 { font-size: 22px; } body { font-size: 15px; }
+</style>
+</head>
+<body data-page="long">
+<p class="notice">Notice: scheduled maintenance on Sunday from 2 to 4 am.</p>
+<h1>Cloud storage</h1>
+<section><h2>Features</h2><p>Store, sync and share files from any device.</p></section>
+<section><h2>Security</h2><p>Files are encrypted at rest and in transit.</p></section>
+<section id="pricing"><h2>Pricing</h2>
+  <div class="plans">
+    <div class="plan"><h3>Basic</h3><p>50 GB</p><button data-plan="basic">Choose Basic</button></div>
+    <div class="plan"><h3>Plus</h3><p>500 GB</p><button data-plan="plus">Choose Plus</button></div>
+    <div class="plan"><h3>Max</h3><p>5 TB</p><button data-plan="max">Choose Max</button></div>
+  </div>
+</section>
+<section id="faq"><h2>FAQ</h2>
+  <details data-faq="space"><summary>How much space do I get?</summary><p>It depends on the plan.</p></details>
+  <details data-faq="refunds"><summary>Can I get a refund?</summary><p>Yes, within 30 days.</p></details>
+  <details data-faq="devices"><summary>Which devices are supported?</summary><p>All of them.</p></details>
+</section>
+<script>
+  document.querySelectorAll("[data-plan]").forEach(function (b) {
+    b.addEventListener("click", function () { window.report({ chosen: b.dataset.plan }); });
+  });
+  document.querySelectorAll("details").forEach(function (d) {
+    d.addEventListener("toggle", function () {
+      const open = Array.from(document.querySelectorAll("details[open]")).map(x => x.dataset.faq);
+      window.report({ faq_open: open });
+    });
+  });
+</script>
+<script src="harness.js"></script>
+</body>
+</html>

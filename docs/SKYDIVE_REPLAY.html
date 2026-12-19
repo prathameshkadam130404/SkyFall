@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>SkyFall • Interaction study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10151d;color:#eff2f7;font:16px/1.5 system-ui,sans-serif}main{max-width:1430px;margin:auto;padding:24px 3vw}
+header,.row,.nav{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+small,.time,#count{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.07em;color:#7ee2ce}
+h1{font-size:clamp(22px,3vw,34px);letter-spacing:-.04em;margin:2px 0}h2{font-size:22px;letter-spacing:-.02em;margin:0}
+button,.file,select{cursor:pointer;border:1px solid #3c4755;color:inherit;background:#1b2330;font:inherit;padding:8px 13px;border-radius:8px}
+button:hover,.file:hover{border-color:#7ee2ce}button:disabled{opacity:.4;cursor:default}.file{font-weight:600;color:#112e2a;background:#7ee2ce;position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.file:focus-within,:focus-visible{outline:3px solid #f7c876;outline-offset:2px}
+#info,footer{color:#acb9ca;font-size:14px;margin:6px 0 18px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:minmax(245px,.82fr) minmax(0,3fr);gap:24px}
+aside{max-height:80vh;overflow:auto;padding-right:6px;scrollbar-color:#536577 transparent}
+aside button{text-align:left;display:block;width:100%;margin:0 0 5px;padding:10px 12px;border-color:transparent;background:transparent;font-size:15px}
+aside span{display:block}button[aria-current=true]{background:#193536;border-color:#398f82}
+video{width:100%;aspect-ratio:16/9;max-height:51vh;background:#080c11;display:block;border-radius:10px}#intro{padding:26px;background:linear-gradient(118deg,#1c3541,#19212e);border-radius:10px;color:#dae4ef}
+.row{margin:16px 0}.nav{justify-content:flex-start;font-size:14px}label{cursor:pointer}input[type=checkbox]{accent-color:#7ee2ce}
+.notes{display:grid;grid-template-columns:1fr 1.25fr;gap:12px}
+article{padding:15px 18px;background:#1b2330;border-radius:10px}article:last-child{grid-column:1/-1;background:#183032}
+article:first-child small{color:#f7c876}article:nth-child(2) small{color:#a9c7ff}p{margin:6px 0 0}
+footer{margin:16px 0} [hidden]{display:none!important}
+@media(max-width:850px){.grid,.notes{grid-template-columns:1fr;gap:12px}aside{display:flex;max-height:none;gap:6px}aside button{min-width:190px}main{padding:16px}.row{gap:8px}h2{font-size:20px}}
+</style>
+<main>
+<header><div><small>SKYFALL / REFERENCE STUDY</small><h1>How the interaction unfolds</h1></div>
+<label class="file">Choose local MP4<input type="file" id="file" accept="video/mp4,video/*"></label></header>
+<div id="info" role="status">Varun Mayya · OpenAI Skydive Live Demo &amp; Use Cases · 19 min 15 s · No upload or network access</div>
+<div class="grid">
+<aside id="index" aria-label="Recorded sequences"></aside>
+<section>
+<div id="intro">Choose the supplied 720p recording to hear the requests and inspect the screen. Select any moment below or in the sequence list to study it without the video.</div>
+<video id="player" hidden controls playsinline preload="metadata" aria-label="Local demonstration"></video>
+<div class="row"><div><span id="count"></span><h2 id="title"></h2></div>
+<div class="nav"><button id="back">Previous</button><button id="next">Next</button><label><input type="checkbox" id="follow" checked> Follow playback</label></div></div>
+<div class="notes" aria-live="polite">
+<article><small>SPOKEN REQUEST · PARAPHRASE</small><p id="spoken"></p></article>
+<article><small>OBSERVED ON SCREEN</small><p id="seen"></p></article>
+<article><small>PROPOSED SKYFALL BEHAVIOR</small><p id="design"></p></article>
+</div>
+<footer>Edited footage · Timings locate evidence and cannot establish response speed. Overlapping requests follow the most recent start. Between excerpts the previous selection stays visible. Turn off Follow playback to keep one interpretation on screen.</footer>
+</section></div></main>
+<script>
+"use strict";
+const scenes = [
+  {
+    "title": "Profile and display",
+    "time": "00:41–01:01",
+    "start": 41,
+    "spoken": "Minimize the current app, open Chrome under Demo, bring it onto the middle display after it opens elsewhere.",
+    "seen": "Chrome profile menu at 00:48, large Chrome window by 01:01. The original other display is described verbally.",
+    "design": "Profile, active window and destination monitor are three separate constraints. A correction changes placement without another launch."
+  },
+  {
+    "title": "Four-window layout",
+    "time": "00:55–01:28",
+    "start": 55,
+    "spoken": "Put Maps, Pixabay music, weather and Notes in four quadrants.",
+    "seen": "Partial layout at 01:14.68, four windows by 01:28.",
+    "design": "Four identities and four final rectangles. A second window from the same app cannot replace the first reference."
+  },
+  {
+    "title": "Two answers at once",
+    "time": "01:21–02:03",
+    "start": 81,
+    "spoken": "Check traffic from Bannerghatta Road to the airport, check Bengaluru weather, return to the unfinished Maps request. The speaker agrees to complete human verification.",
+    "seen": "At 01:41 the route shows 1 h 58 min via NH48 and the weather shows 30°. At 01:55 two dark notes coexist, one giving weather, one requesting help. Pixabay is visible again by 02:03.",
+    "design": "A branch can wait for a person while another yields a result. Preserve the pending task. Human checks stay with the user."
+  },
+  {
+    "title": "Keep Maps",
+    "time": "02:05–02:18",
+    "start": 125,
+    "spoken": "Keep Maps, minimize the others, expand the remaining window.",
+    "seen": "Weather has disappeared by 02:11. Maps fills the workspace at 02:18.",
+    "design": "Resolve “this” to the surviving window. Verify exclusions as well as requested changes."
+  },
+  {
+    "title": "Find the channel",
+    "time": "02:18–02:28",
+    "start": 138,
+    "spoken": "Open YouTube, then go to Varun Mayya’s channel.",
+    "seen": "Maps at 02:18. YouTube loads in a neighboring tab at 02:20. Home with an empty search field at 02:22. At 02:24 the field reads Varun Mayya, suggestions are visible and status refers to opening the channel. Channel loads at 02:26, banner visible at 02:28.",
+    "design": "Preserve Maps. Distinguish a loaded site, populated field, submitted query, results and the intended channel. The demo shows a signed-out session."
+  },
+  {
+    "title": "Recover from a blocked player",
+    "time": "02:28–02:58",
+    "start": 148,
+    "spoken": "Find Build What Moves India, narrow to the finale and second result, open it and ask how many views.",
+    "seen": "Two channel results at 02:38, player at 02:40, sign-in challenge and note at 02:42. Results again at 02:44. At 02:48 a note near the second result reports 1.5M views. Google results by 02:58.",
+    "design": "Carry the result identity across navigation. Reading a listing can answer the view question even when playback remains blocked. Never claim the video played."
+  },
+  {
+    "title": "Change train sites",
+    "time": "03:03–03:34",
+    "start": 183,
+    "spoken": "Explore trains, decline the rail-fan site, accept ixigo and specify Bengaluru to Mysuru.",
+    "seen": "Community site at 03:13. Search in the address bar by 03:23. A Hyderabad loading heading at 03:33 gives way to Mysuru results at 03:34.",
+    "design": "A visible title can be transient. Keep the route goal through the site change, check both endpoints before answering and avoid a booking."
+  },
+  {
+    "title": "Enlarge the answer",
+    "time": "03:34–03:54",
+    "start": 214,
+    "spoken": "Ask whether Vande Bharat is listed, then say the answer is too small.",
+    "seen": "At 03:37 the browser find box highlights a match. At 03:41 a small dark note sits right of the selected listing. At 03:44 a much larger two-line note appears. By 03:54 it also includes availability. The page stays at the same scale.",
+    "design": "The editable object is SkyFall’s answer. Keep it near the evidence and prioritize the relevant train as text grows. Recover the full details on demand."
+  },
+  {
+    "title": "Wait for a spoken cue",
+    "time": "03:54–05:13",
+    "start": 234,
+    "spoken": "Minimize Chrome, open Freeform and Photo Booth, play a hand game on a spoken cue and increase the text size.",
+    "seen": "At 04:52 a small ready note overlays the canvas. At 05:01 it is much larger. A fist appears at 05:02. At 05:13 a hand symbol and a separate round result coexist.",
+    "design": "Separate preparing a response from revealing it. A future cue is a condition, and the result belongs to that round. Overlay graphics need their own lifetime."
+  },
+  {
+    "title": "Use the second capture",
+    "time": "05:13–06:16",
+    "start": 313,
+    "spoken": "Minimize both apps, bring Meet to the center, frame a participant without the label, capture, retake after a blink and open the better shot in Photoshop.",
+    "seen": "Desktop by 05:23, Meet at 05:33, macOS crop selection at 05:46 and a fresh screenshot preview at 06:01.",
+    "design": "Track the crop and each capture independently. “That one” changes to the accepted retake. A queued import of the first image must expire."
+  },
+  {
+    "title": "Build the poster",
+    "time": "06:23–07:39",
+    "start": 383,
+    "spoken": "Arrange ChatGPT left of Photoshop, generate assets, create a portrait canvas and bring in the captured person. The speaker checks whether it is still listening and repeats the request.",
+    "seen": "Split view around 06:38. At 07:09 a cutout is visible in Photoshop while ChatGPT works. At 07:24 the portrait canvas is blank. By 08:08 the subject is present.",
+    "design": "Show which app is waiting and which document is active. An empty new document is only one completed step. The reference itself needs prompting here."
+  },
+  {
+    "title": "Revise the type",
+    "time": "08:08–08:49",
+    "start": 488,
+    "spoken": "Add the name, reject the first font, ask for something heavier.",
+    "seen": "By 08:23 the poster says VARUN MAYYA. At 08:49 the font selector and generated background are visible.",
+    "design": "The referent is the type layer. Preserve the name and the portrait. Treat an open chooser as an intermediate state."
+  },
+  {
+    "title": "Adjust the styling",
+    "time": "08:56–10:06",
+    "start": 536,
+    "spoken": "Pause font browsing, choose Bungee Regular, adjust spacing, use the generated background and integrate the title. Reject a gradient.",
+    "seen": "At 08:56 the open font menu has a missing-glyph preview. At 09:11 the title is legible in a heavy face. At 09:36 the city background and text-color dialog are visible, followed by a nested gradient editor at 09:51.",
+    "design": "Stop browsing when interrupted. Verify legibility, keep the type layer selected, and distinguish preview, acceptance and cancellation in nested dialogs."
+  },
+  {
+    "title": "Move the cape",
+    "time": "10:12–10:58",
+    "start": 612,
+    "spoken": "Switch into Kannada and direct placement of a cape behind the subject.",
+    "seen": "Asset on the left around 10:26. Across the face on the right at 10:46, then behind the subject by 10:58.",
+    "design": "Preserve intent across languages and app focus changes. Verify layer order and appearance after the transform."
+  },
+  {
+    "title": "Replace the title",
+    "time": "11:13–11:43",
+    "start": 673,
+    "spoken": "In Kannada, replace the name with the V insignia, then move it to the top.",
+    "seen": "The left panel shows the V. The name disappears on the right by 11:23. At 11:33 a large V in a transform box still overlaps the face when the placement correction arrives.",
+    "design": "A selection, imported asset and final placement are different states. Resolve the correction against the current transform before committing."
+  },
+  {
+    "title": "Save and switch apps",
+    "time": "11:51–13:19",
+    "start": 711,
+    "spoken": "Refine the subject, then save the poster for later and open Resolve. The speaker intends to send it himself later.",
+    "seen": "V above the head on a black field at 11:51, composite back by 12:06. Photoshop adjustments at 12:49. Resolve visible by 13:27.",
+    "design": "Keep an accepted version, separate saving from sending and require file readback before reporting a save. Switching apps alone proves no save."
+  },
+  {
+    "title": "Detect scene cuts",
+    "time": "13:27–13:57",
+    "start": 807,
+    "spoken": "Split a single clip by scene and check whether the hidden second video track was included.",
+    "seen": "At 13:42 Resolve shows a scene-cut detection progress dialog.",
+    "design": "Prefer the app’s scene detection. Wait for completion and inspect the affected tracks individually."
+  },
+  {
+    "title": "Inspect the timeline",
+    "time": "13:58–14:36",
+    "start": 838,
+    "spoken": "Verify the Resolve cuts and zoom in to inspect the timeline.",
+    "seen": "Numerous segments at 14:14 and enlarged segments by 14:36.",
+    "design": "Wait for processing, inspect the timeline rather than the preview, then verify the visible time range."
+  },
+  {
+    "title": "Correct the track",
+    "time": "14:43–15:13",
+    "start": 883,
+    "spoken": "Correct the inspection from previsualization to the final layer, hide the preview track, advance and examine a suspected cut.",
+    "seen": "Monochrome drawings at 14:43, a track menu at 14:53 and live action above a dimmed storyboard track at 15:03. The speaker recognizes the scene change.",
+    "design": "Rebind to the final track. A question about a cut authorizes inspection. Do not make another cut."
+  },
+  {
+    "title": "Recover lost audio",
+    "time": "15:16–15:44",
+    "start": 916,
+    "spoken": "Remove the previsualization and its audio, keep the final. Then question the missing sound, request undo, play and pause.",
+    "seen": "At 15:31 only video is visible. At 15:36 a green waveform is back. Playback is audible around 15:40. At 15:44 a black note near the timeline distinguishes the restored preview audio from the final source’s audio channels.",
+    "design": "The user’s desired result includes usable sound. Check which source supplies it before removal. Recovery needs a known history boundary, playback verification and an honest account of what came back."
+  },
+  {
+    "title": "Two speed settings",
+    "time": "16:08–16:44",
+    "start": 968,
+    "spoken": "Show settings. The speaker corrects which speed control he means.",
+    "seen": "Model speed shows Default and Fastest at 16:25. Mouse speed shows Deliberate, Balanced and Fast at 16:40.",
+    "design": "Separate reasoning latency, pointer movement and typing speed. Preserve microphone preferences independently."
+  },
+  {
+    "title": "Stop presenting",
+    "time": "16:48–16:55",
+    "start": 1008,
+    "spoken": "Maximize the Chrome window containing Meet, then stop presenting.",
+    "seen": "Right half at 16:48, enlarged Meet by 16:52. The small top control changes from Listening to Working with Stop visible. The footage cuts to discussion.",
+    "design": "Distinguish changing window size, ending a screen share and stopping SkyFall. The edit leaves the final sharing state unverified."
+  }
+];
+const byId = name => document.getElementById(name);
+const player = byId("player");
+const buttons = [];
+let current = -1;
+let source = null;
+function show(i,seek) {
+  if (i < 0 || i >= scenes.length) return;
+  if (current >= 0) buttons[current].removeAttribute("aria-current");
+  current = i;
+  const scene = scenes[i];
+  buttons[i].setAttribute("aria-current","true");
+  const index = byId("index");
+  if (index.scrollWidth > index.clientWidth) index.scrollLeft = buttons[i].offsetLeft - buttons[0].offsetLeft;
+  else index.scrollTop = Math.max(0,buttons[i].offsetTop-buttons[0].offsetTop-index.clientHeight/3);
+  byId("back").disabled = i === 0;
+  byId("next").disabled = i === scenes.length - 1;
+  byId("count").textContent = (i + 1) + " / " + scenes.length + "   ·   " + scene.time;
+  for (const field of ["title","spoken","seen","design"]) byId(field).textContent = scene[field];
+  if (seek && source && player.readyState >= 1) player.currentTime = scene.start;
+}
+for (const [i,scene] of scenes.entries()) {
+  const btn = document.createElement("button");
+  const span = document.createElement("span");
+  span.className = "time";
+  span.textContent = scene.time;
+  btn.append(span,scene.title);
+  btn.onclick = () => show(i,true);
+  buttons.push(btn);
+  byId("index").append(btn);
+}
+byId("back").onclick = () => show(current-1,true);
+byId("next").onclick = () => show(current+1,true);
+byId("file").onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (source) URL.revokeObjectURL(source);
+  source = URL.createObjectURL(file);
+  player.src = source;
+  byId("info").textContent = "Opening the local file…";
+};
+player.onloadedmetadata = () => {
+  byId("intro").hidden = true;
+  player.hidden = false;
+  byId("info").textContent = Math.abs(player.duration-1155.32) < 1.5 ? "Local recording ready · Press Play to listen" : "The duration differs from the reference. Timestamps may be offset.";
+  show(current,true);
+};
+player.onerror = () => {
+  byId("info").textContent = "Unable to play this file. Choose a compatible MP4. The study remains available below.";
+  player.hidden = true;
+  byId("intro").hidden = false;
+};
+player.ontimeupdate = () => {
+  if (!byId("follow").checked || player.seeking || player.readyState < 1) return;
+  let i = scenes.length-1;
+  while (i > 0 && scenes[i].start > player.currentTime) i--;
+  if (current !== i) show(i,false);
+};
+show(0,false);
+</script>
+</html>

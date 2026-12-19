@@ -1,0 +1,23 @@
+[package]
+name = "skyfall-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rand.workspace = true
+serde.workspace = true
+skyfall-capture = { path = "../skyfall-capture" }
+skyfall-input = { path = "../skyfall-input" }
+skyfall-overlay = { path = "../skyfall-overlay" }
+skyfall-proto = { path = "../skyfall-proto" }
+skyfall-uia = { path = "../skyfall-uia" }
+thiserror.workspace = true
+tokio.workspace = true
+toml.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+windows.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SkyFall test: Video player</title>
+<style>
+  body { font-family: Segoe UI, sans-serif; margin: 40px; }
+  .screen { width: 640px; height: 360px; background: #222; color: #888; display: flex;
+            align-items: center; justify-content: center; font-size: 28px; }
+  .bar { display: flex; align-items: center; gap: 10px; width: 640px; margin-top: 8px; }
+  input[type=range] { flex: 1; }
+</style>
+</head>
+<body data-page="player">
+<h1>Lecture: Introduction</h1>
+<div class="screen" id="screen" tabindex="0">Paused</div>
+<div class="bar">
+  <button id="play" aria-label="Play">Play</button>
+  <input type="range" id="seek" aria-label="Seek" min="0" max="300" step="1" value="0">
+  <span id="time">0:00 / 5:00</span>
+  <button id="mute" aria-label="Mute">Mute</button>
+</div>
+<p>Keys: Space or K play and pause, arrow keys skip 5 s, J and L skip 10 s, 0 to 9 jump to 0 to 90 %, M mutes.</p>
+<script>
+  const LENGTH = 300;
+  let t = 0, playing = false, muted = false;
+  const seek = document.getElementById("seek");
+  function fmt(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function show() {
+    seek.value = t;
+    document.getElementById("time").textContent = fmt(t) + " / " + fmt(LENGTH);
+    document.getElementById("screen").textContent = playing ? "Playing" : "Paused";
+    const play = document.getElementById("play");
+    play.textContent = playing ? "Pause" : "Play";
+    play.setAttribute("aria-label", playing ? "Pause" : "Play");
+    const mute = document.getElementById("mute");
+    mute.textContent = muted ? "Unmute" : "Mute";
+    mute.setAttribute("aria-label", muted ? "Unmute" : "Mute");
+    window.__extra = { time: Math.round(t), playing: playing, muted: muted };
+    if (window.report) window.report();
+  }
+  function go(s) { t = Math.max(0, Math.min(LENGTH, s)); show(); }
+  document.getElementById("play").addEventListener("click", function () { playing = !playing; show(); });
+  document.getElementById("mute").addEventListener("click", function () { muted = !muted; show(); });
+  seek.addEventListener("input", function () { go(Number(seek.value)); });
+  document.addEventListener("keydown", function (e) {
+    if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
+    const k = e.key.toLowerCase();
+    if (k === " " || k === "k") { playing = !playing; show(); e.preventDefault(); }
+    else if (k === "arrowright") { go(t + 5); e.preventDefault(); }
+    else if (k === "arrowleft") { go(t - 5); e.preventDefault(); }
+    else if (k === "l") go(t + 10);
+    else if (k === "j") go(t - 10);
+    else if (k === "m") { muted = !muted; show(); }
+    else if (k === "home") go(0);
+    else if (/^[0-9]$/.test(k)) go(LENGTH * Number(k) / 10);
+  });
+  setInterval(function () { if (playing) go(t + 1); }, 1000);
+  show();
+</script>
+<script src="harness.js"></script>
+</body>
+</html>

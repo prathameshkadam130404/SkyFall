@@ -1,0 +1,2 @@
+# Product and API names that are words, not code, in doc comments.
+doc-valid-idents = ["SkyFall", "DirectWrite", "Direct2D", "WhatsApp", ".."]

@@ -1,0 +1,63 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SkyFall - Station Board</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:960px;height:640px;overflow:hidden;font:14px/20px "Segoe UI Variable Text","Segoe UI",sans-serif;color:#111418;background:#fff;display:flex}
+.rail{width:208px;background:#13234B;color:#fff;display:flex;flex-direction:column;padding:20px 0}
+.brand{display:flex;align-items:center;gap:10px;padding:0 20px 24px;font-weight:600;font-size:16px;letter-spacing:.01em}
+.brand i{width:14px;height:14px;border-radius:50%;background:#E2231A;display:block}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 20px;color:#C9D2E6;text-decoration:none}
+.nav a.on{background:#fff;color:#13234B;font-weight:600}
+.nav b{display:inline-grid;place-items:center;width:20px;height:20px;border:1.5px solid currentColor;font-size:11px;font-weight:700}
+.foot{margin-top:auto;padding:0 20px;color:#B4BDD3;font-size:12px}
+main{flex:1;display:flex;flex-direction:column}
+.sign{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;padding:28px 32px;border-bottom:4px solid #13234B}
+.clock{width:84px;height:84px;border-radius:50%;border:3px solid #111418;position:relative}
+.clock::before{content:"";position:absolute;left:50%;top:10px;width:3px;height:32px;margin-left:-1.5px;background:#E2231A}
+.clock::after{content:"";position:absolute;left:50%;top:6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#E2231A}
+.state small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#13234B;font-weight:700}
+.state strong{display:block;font-size:40px;line-height:48px;font-weight:600}
+.state span{color:#3A4256}
+.btn{height:40px;padding:0 20px;border:2px solid #13234B;background:#fff;color:#13234B;font:600 14px "Segoe UI Variable Text","Segoe UI";}
+.btn.p{background:#13234B;color:#fff}
+.keys{display:flex;gap:32px;padding:12px 32px;background:#DDE3EE;font-size:13px}
+.keys kbd{font:600 12px "Segoe UI";border:1.5px solid #13234B;padding:1px 6px;margin-right:6px}
+.board{padding:16px 32px;flex:1}
+.board h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#13234B;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:9px 0;border-bottom:1px solid #DDE3EE;vertical-align:top}
+td.t{width:92px;font-weight:600}
+td.k{width:96px;text-transform:uppercase;font-size:12px;letter-spacing:.06em;font-weight:700;color:#13234B}
+td.ms{width:72px;text-align:right;color:#3A4256}
+tr.alert td{background:#FDECEA}
+tr.alert td.k{color:#E2231A}
+tr.alert td:first-child{box-shadow:inset 4px 0 #E2231A;padding-left:10px}
+</style></head><body>
+<nav class="rail">
+ <div class="brand"><i></i>SkyFall</div>
+ <div class="nav">
+  <a class="on" href="#"><b>&#9679;</b>Status</a>
+  <a href="#"><b>A</b>Setup</a>
+  <a href="#"><b>S</b>Settings</a>
+ </div>
+ <div class="foot">Gemini key set &middot; Claude signed in</div>
+</nav>
+<main>
+ <section class="sign">
+  <div class="clock" aria-hidden="true"></div>
+  <div class="state"><small>SkyFall is</small><strong>Listening</strong><span>Watching your screen. Say what you need.</span></div>
+  <div><button class="btn">Pause</button> <button class="btn p">Stop</button></div>
+ </section>
+ <div class="keys"><span><kbd>Ctrl</kbd><kbd>Space</kbd>Arm or disarm</span><span><kbd>Esc</kbd><kbd>Esc</kbd>Stop any action</span></div>
+ <section class="board">
+  <h2>What SkyFall did</h2>
+  <table>
+   <tr><td class="t">22:43:56</td><td class="k">Click</td><td>WhatsApp in the taskbar</td><td class="ms">123 ms</td></tr>
+   <tr><td class="t">22:44:15</td><td class="k">Click</td><td>Sakshi chat</td><td class="ms">5.4 s</td></tr>
+   <tr class="alert"><td class="t">22:44:15</td><td class="k">Blocked</td><td>Type "good night": two WhatsApp windows matched. Open to see which.</td><td class="ms">&nbsp;</td></tr>
+   <tr><td class="t">22:46:13</td><td class="k">Reply</td><td>I have opened Sakshi's chat.</td><td class="ms">&nbsp;</td></tr>
+   <tr><td class="t">22:47:02</td><td class="k">Type</td><td>Search box &rarr; "Sakshi"</td><td class="ms">410 ms</td></tr>
+  </table>
+ </section>
+</main>
+</body></html>

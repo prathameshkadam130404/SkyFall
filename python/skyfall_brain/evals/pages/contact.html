@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SkyFall test: Contact us</title>
+<style>
+  body { font-family: Segoe UI, sans-serif; margin: 40px; max-width: 560px; }
+  label { display: flex; flex-direction: column; margin-bottom: 12px; gap: 4px; }
+  input, select, textarea { padding: 8px; font-size: 15px; }
+  textarea { height: 120px; }
+  button { padding: 10px 24px; }
+</style>
+</head>
+<body data-page="contact">
+<h1>Contact us</h1>
+<form>
+  <label>Your name <input name="name" required></label>
+  <label>Your email <input name="email" type="email" required></label>
+  <label>Topic
+    <select name="topic" required>
+      <option value="">Choose a topic</option>
+      <option>Billing</option><option>Support</option><option>Sales</option>
+    </select>
+  </label>
+  <label>Message <textarea name="message" required></textarea></label>
+  <button type="submit">Send message</button>
+</form>
+<p id="done" hidden>Message sent. We will reply within a day.</p>
+<script src="harness.js"></script>
+</body>
+</html>

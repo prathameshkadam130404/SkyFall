@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SkyFall test: Invoices</title>
+<style>
+  body { font-family: Segoe UI, sans-serif; margin: 40px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid #bbb; padding: 6px 14px; }
+  h1 { font-size: 32px; } h2 { font-size: 22px; } body { font-size: 15px; }
+</style>
+</head>
+<body data-page="invoices">
+<h1>Invoices</h1>
+<table>
+  <tr><th>Invoice</th><th>Client</th><th>Amount</th><th>Status</th></tr>
+  <tr><td>INV-101</td><td>Northwind</td><td>$120.00</td><td>Paid</td></tr>
+  <tr><td>INV-102</td><td>Contoso</td><td>$310.50</td><td>Overdue</td></tr>
+  <tr><td>INV-103</td><td>Fabrikam</td><td>$84.00</td><td>Paid</td></tr>
+  <tr><td>INV-104</td><td>Litware</td><td>$250.00</td><td>Overdue</td></tr>
+  <tr><td>INV-105</td><td>Adatum</td><td>$95.00</td><td>Pending</td></tr>
+  <tr><td>INV-106</td><td>Tailspin</td><td>$175.00</td><td>Overdue</td></tr>
+  <tr><td>INV-107</td><td>Wingtip</td><td>$150.00</td><td>Paid</td></tr>
+  <tr><td>INV-108</td><td>Proseware</td><td>$100.00</td><td>Pending</td></tr>
+  <tr><th colspan="2">Total</th><th>$1,284.50</th><th></th></tr>
+</table>
+<h2>Messages</h2>
+<ul>
+  <li>Today 09:12, from Marta Ruiz: Can you resend INV-102?</li>
+  <li>Yesterday 17:40, from Ken Ito: Thanks for the quick payment.</li>
+  <li>Monday 11:05, from Priya Nair: New address for invoices.</li>
+</ul>
+<script src="harness.js"></script>
+</body>
+</html>

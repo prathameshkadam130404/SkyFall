@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SkyFall window - design board</title>
+<style>
+:root{
+  --font:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --blue:#4F8CFF;--cyan:#22C3E6;--amber:#F5A524;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/20px var(--font);background:#D4D4D8;color:#18181B;padding:40px;display:grid;grid-template-columns:repeat(2,960px);gap:40px 40px;justify-content:center}
+.cap{grid-column:1/-1;max-width:1960px;color:#3F3F46;font-size:13px}
+.cap b{color:#18181B}
+figure{display:flex;flex-direction:column;gap:10px}
+figcaption{font-size:12px;color:#3F3F46}
+.win{--ground:#F4F4F5;--card:#FFFFFF;--line:#E4E4E7;--text:#18181B;--sub:#52525B;--hover:rgba(24,24,27,.05);--sel:rgba(24,24,27,.06);--pri:#18181B;--pri-text:#FFFFFF;--link:#2D6BE0;--ok:#2D6BE0;
+  width:960px;height:640px;background:var(--ground);color:var(--text);display:grid;grid-template-columns:232px 1fr;border-radius:8px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.22),0 2px 6px rgba(0,0,0,.12)}
+.win.dark{--ground:#18181B;--card:#232326;--line:#323236;--text:#F4F4F5;--sub:#A1A1AA;--hover:rgba(255,255,255,.05);--sel:rgba(255,255,255,.07);--pri:#F4F4F5;--pri-text:#18181B;--link:#7AA8FF;--ok:#7AA8FF}
+nav{padding:16px 10px;display:flex;flex-direction:column;gap:2px}
+.mark{display:flex;align-items:center;gap:10px;padding:4px 12px 18px;font-weight:600;font-size:15px}
+.mark i{width:12px;height:12px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px rgba(79,140,255,.18)}
+.item{position:relative;display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;border-radius:6px;color:var(--text)}
+.item:hover{background:var(--hover)}
+.item.on{background:var(--sel);font-weight:600}
+.item.on::before{content:"";position:absolute;left:0;top:10px;width:3px;height:16px;border-radius:2px;background:var(--blue)}
+.item svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.badge{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--amber)}
+nav .spacer{flex:1}
+main{padding:28px 40px 24px 24px;overflow:hidden}
+h1{font-size:24px;line-height:32px;font-weight:600;margin-bottom:4px}
+.lede{color:var(--sub);margin-bottom:20px}
+h2{font-size:14px;font-weight:600;margin:24px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.row{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:14px 16px;min-height:64px}
+.row+.row{border-top:1px solid var(--line)}
+.row small{display:block;color:var(--sub);font-size:12px;line-height:16px;margin-top:2px}
+.row.off{opacity:.45}
+/* status */
+.status{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:20px}
+.orb{width:14px;height:14px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 6px rgba(79,140,255,.16)}
+.orb.amber{background:var(--amber);box-shadow:0 0 0 6px rgba(245,165,36,.18)}
+.orb.off{background:transparent;border:2px solid var(--sub);box-shadow:none}
+.status strong{display:block;font-size:20px;line-height:28px;font-weight:600}
+.status span{color:var(--sub)}
+.btns{display:flex;gap:8px}
+.btn{height:32px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 13px var(--font);display:inline-flex;align-items:center}
+.btn.p{background:var(--pri);border-color:var(--pri);color:var(--pri-text)}
+.btn.focus{outline:2px solid var(--blue);outline-offset:2px}
+.keys{display:flex;gap:24px;margin-top:12px;color:var(--sub);font-size:12px}
+kbd{font:600 11px var(--font);color:var(--text);background:var(--card);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;margin-right:4px}
+.head{display:flex;align-items:baseline;justify-content:space-between}
+.chip{font-size:12px;color:var(--text);display:inline-flex;align-items:center;gap:6px}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.act{display:grid;grid-template-columns:64px 72px 1fr;gap:12px;padding:9px 16px;font-size:13px;align-items:center}
+.act+.act{border-top:1px solid var(--line)}
+.act time{color:var(--sub);font-variant-numeric:tabular-nums}
+.act b{font-weight:600}
+.act.warn b{display:flex;align-items:center;gap:6px}
+.act.warn b::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--amber)}
+/* setup */
+.step{grid-template-columns:24px 1fr auto}
+.tick{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--sub);display:grid;place-items:center}
+.tick.ok{background:var(--blue);border-color:var(--blue)}
+.tick.ok::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.tick.run{border-color:var(--cyan);border-top-color:transparent}
+.tick.warn{border-color:var(--amber);background:var(--amber)}
+.tick.warn::after{content:"";width:2px;height:9px;background:#18181B;border-radius:1px}
+.field{display:flex;gap:8px;margin-top:10px}
+.field input{flex:1;height:32px;border:1px solid var(--line);border-bottom:2px solid var(--blue);border-radius:6px;background:var(--card);color:var(--text);padding:0 10px;font:13px var(--font)}
+a{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;color:var(--sub);font-size:12px}
+/* controls */
+.sw{width:40px;height:20px;border-radius:10px;border:1px solid var(--sub);position:relative;background:transparent}
+.sw::after{content:"";position:absolute;left:4px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--sub)}
+.sw.on{background:var(--blue);border-color:var(--blue)}
+.sw.on::after{left:auto;right:4px;background:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;padding:2px;background:var(--ground)}
+.seg span{padding:4px 12px;border-radius:4px;font-size:13px;color:var(--sub)}
+.seg span.on{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.step-n{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.step-n span{width:30px;text-align:center;color:var(--sub)}
+.step-n b{min-width:44px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;border-left:1px solid var(--line);border-right:1px solid var(--line);line-height:30px}
+.note{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:12px;color:var(--sub)}
+.note i{width:6px;height:6px;border-radius:50%;background:var(--cyan)}
+
+/* --- Apple-refined layer --- */
+.win{border-radius:12px;--side:#EBEBED;--tile-grey:#8E8E93}
+.win.dark{--side:#202023;--tile-grey:#636366}
+nav{background:var(--side);border-right:1px solid var(--line);padding:18px 10px}
+.item{height:34px;gap:10px;padding:0 8px}
+.item.on{background:rgba(79,140,255,.16);font-weight:600}
+.win.dark .item.on{background:rgba(79,140,255,.24)}
+.item.on::before{display:none}
+.item svg{width:22px;height:22px;padding:4px;border-radius:6px;color:#fff;stroke-width:1.7}
+.t-blue svg{background:#4F8CFF}.t-cyan svg{background:#1FA9C9}.t-grey svg{background:var(--tile-grey)}
+h1{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:12px;font-weight:600;color:var(--sub);margin:22px 0 6px 16px}
+.card{border-radius:10px;border-color:transparent;box-shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04)}
+.win.dark .card{border-color:var(--line);box-shadow:none}
+.row+.row,.act+.act{border-top:0;background-image:linear-gradient(var(--line),var(--line));background-size:calc(100% - 16px) 1px;background-position:16px 0;background-repeat:no-repeat}
+.step+.step{background-position:56px 0;background-size:calc(100% - 56px) 1px}
+.btn{border-radius:8px;box-shadow:0 1px 1.5px rgba(0,0,0,.08)}
+.sw{width:42px;height:24px;border-radius:12px;border:0;background:var(--line)}
+.win.dark .sw{background:#3A3A3E}.win.dark .sw.on{background:var(--blue)}
+.sw::after{left:2px;top:2px;width:20px;height:20px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.04)}
+.sw.on{background:var(--blue)}
+.sw.on::after{right:2px;background:#fff}
+.seg{border:0;border-radius:8px;background:var(--line);padding:2px}
+.win.dark .seg{background:#3A3A3E}
+.seg span{border-radius:6px}
+.seg span.on{box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}
+.win.dark .seg span.on{background:#636366}
+.status{padding:22px}
+</style></head><body>
+<p class="cap"><b>SkyFall window: design board (Apple-refined).</b> Inset grouped lists, tinted sidebar with icon tiles, iOS-style switches and segmented control. One standard layout: navigation on the left, one titled page on the right, settings grouped under short headers, each row a title, one line of explanation and its control. Neutral greys from the capsule's frosted surface; colour only from the status dot (blue listening/working, cyan looking/checking, amber needs you). Follows Windows light/dark. Changes apply immediately; nothing to save.</p>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-home" viewBox="0 0 16 16"><path d="M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5Z"/></symbol>
+<symbol id="i-setup" viewBox="0 0 16 16"><path d="M5.5 4.5h8M5.5 8h8M5.5 11.5h8"/><circle cx="2.8" cy="4.5" r=".9"/><circle cx="2.8" cy="8" r=".9"/><circle cx="2.8" cy="11.5" r=".9"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2.5 4.5h11M2.5 11.5h11"/><circle cx="6" cy="4.5" r="1.8"/><circle cx="10.5" cy="11.5" r="1.8"/></symbol>
+<symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 7.3v3.5M8 5.2v.1"/></symbol>
+</defs></svg>
+
+<figure><div class="win">
+<nav><div class="mark"><i></i>SkyFall</div>
+<div class="item on t-blue"><svg><use href="#i-home"/></svg>Home</div>
+<div class="item t-cyan"><svg><use href="#i-setup"/></svg>Setup</div>
+<div class="item t-grey"><svg><use href="#i-sliders"/></svg>Settings</div>
+<div class="spacer"></div><div class="item t-grey"><svg><use href="#i-info"/></svg>About</div></nav>
+<main><h1>Home</h1><p class="lede">SkyFall works on your screen. This window starts it and keeps track of what it did.</p>
+<div class="card status"><i class="orb"></i><div><strong>Listening</strong><span>Say what you need. Running for 12 min.</span></div><div class="btns"><span class="btn">Pause listening</span><span class="btn p">Stop</span></div></div>
+<div class="keys"><span><kbd>Ctrl</kbd><kbd>Space</kbd>listen or pause</span><span><kbd>Esc</kbd><kbd>Esc</kbd>stop any action</span></div>
+<div class="head"><h2>Recent activity</h2><span class="chip"><i></i>1 needs a look</span></div>
+<div class="card">
+<div class="act"><time>22:47:02</time><b>Type</b><span>"Sakshi" into the WhatsApp search box</span></div>
+<div class="act"><time>22:46:13</time><b>SkyFall</b><span>I have opened Sakshi's chat.</span></div>
+<div class="act warn"><time>22:44:15</time><b>Blocked</b><span>Two WhatsApp windows matched; nothing was typed.</span></div>
+<div class="act"><time>22:43:56</time><b>Click</b><span>WhatsApp in the taskbar</span></div>
+<div class="act"><time>22:43:55</time><b>You</b><span>Open WhatsApp and write good night to Sakshi.</span></div>
+</div></main></div><figcaption>Home, light. The orb is the capsule's dot, same colours and pulse.</figcaption></figure>
+
+<figure><div class="win">
+<nav><div class="mark"><i></i>SkyFall</div>
+<div class="item t-blue"><svg><use href="#i-home"/></svg>Home</div>
+<div class="item on t-cyan"><svg><use href="#i-setup"/></svg>Setup<i class="badge"></i></div>
+<div class="item t-grey"><svg><use href="#i-sliders"/></svg>Settings</div>
+<div class="spacer"></div><div class="item t-grey"><svg><use href="#i-info"/></svg>About</div></nav>
+<main><h1>Set up SkyFall</h1><p class="lede">Three checks. Only the Gemini key is required.</p>
+<div class="card">
+<div class="row step"><i class="tick ok"></i><div>Microphone<small>Microphone Array (Intel Smart Sound)</small></div><span class="btn">Check again</span></div>
+<div class="row step"><i class="tick"></i><div>Gemini API key<small>Lets SkyFall see your screen and talk. A free key works. <a>Get a key</a></small>
+<div class="field"><input placeholder="Paste key (starts with AIza)"><span class="btn p">Save and check</span></div></div><span></span></div>
+<div class="row step"><i class="tick run"></i><div>Claude, optional<small>Checking sign-in. Hard tasks like 3D models use Claude when it's signed in.</small></div><span class="btn">Check</span></div>
+</div>
+<div class="foot"><span>The key is stored only in D:\SKYFALL\.env and never shown again.</span><span class="btn p">Start SkyFall</span></div>
+</main></div><figcaption>Setup, light. Shown first on first run; skippable from the nav.</figcaption></figure>
+
+<figure><div class="win">
+<nav><div class="mark"><i></i>SkyFall</div>
+<div class="item t-blue"><svg><use href="#i-home"/></svg>Home</div>
+<div class="item t-cyan"><svg><use href="#i-setup"/></svg>Setup</div>
+<div class="item on t-grey"><svg><use href="#i-sliders"/></svg>Settings</div>
+<div class="spacer"></div><div class="item t-grey"><svg><use href="#i-info"/></svg>About</div></nav>
+<main><h1>Settings</h1>
+<h2>Voice</h2><div class="card">
+<div class="row"><div>Use the microphone<small>Off means typed commands only</small></div><i class="sw on"></i></div>
+<div class="row"><div>Speak replies aloud<small>Replies always appear as notes beside what they're about</small></div><i class="sw"></i></div></div>
+<h2>Safety</h2><div class="card">
+<div class="row"><div>Before sending or deleting<small>Countdown lets it go ahead unless you stop it</small></div><span class="seg"><span class="on">Countdown</span><span>Ask me</span></span></div>
+<div class="row"><div>Countdown length</div><span class="step-n"><span>&minus;</span><b>4 s</b><span>+</span></span></div>
+<div class="row"><div>Watch only<small>SkyFall explains and points, but never clicks or types</small></div><i class="sw"></i></div></div>
+<p class="note"><i></i>Changes apply the next time SkyFall starts. <a>Restart now</a></p>
+</main></div><figcaption>Settings, light (top of page; Startup and Recording sections follow on scroll).</figcaption></figure>
+
+<figure><div class="win dark">
+<nav><div class="mark"><i></i>SkyFall</div>
+<div class="item t-blue"><svg><use href="#i-home"/></svg>Home</div>
+<div class="item t-cyan"><svg><use href="#i-setup"/></svg>Setup</div>
+<div class="item on t-grey"><svg><use href="#i-sliders"/></svg>Settings</div>
+<div class="spacer"></div><div class="item t-grey"><svg><use href="#i-info"/></svg>About</div></nav>
+<main><h1>Settings</h1>
+<h2>Safety</h2><div class="card">
+<div class="row"><div>Before sending or deleting<small>Ask me waits for "yes" or Ctrl+Space</small></div><span class="seg"><span>Countdown</span><span class="on">Ask me</span></span></div>
+<div class="row off"><div>Countdown length<small>Only used with Countdown</small></div><span class="step-n"><span>&minus;</span><b>4 s</b><span>+</span></span></div>
+<div class="row"><div>Watch only<small>SkyFall explains and points, but never clicks or types</small></div><i class="sw on"></i></div></div>
+<h2>Startup</h2><div class="card">
+<div class="row"><div>Start with Windows<small>SkyFall opens in the background when you sign in</small></div><i class="sw on"></i></div>
+<div class="row"><div>Listen as soon as it starts<small>Otherwise press Ctrl+Space when you need it</small></div><i class="sw" style="outline:2px solid var(--blue);outline-offset:3px"></i></div></div>
+<h2>Screen recording</h2><div class="card">
+<div class="row"><div>Show notes in recordings<small>OBS and screen sharing see notes and the status dot</small></div><i class="sw"></i></div></div>
+</main></div><figcaption>Settings, dark, scrolled. Disabled row and keyboard focus ring shown.</figcaption></figure>
+</body></html>

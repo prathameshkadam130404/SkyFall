@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SkyFall test: Settings</title>
+<style>
+  body { font-family: Segoe UI, sans-serif; margin: 40px; max-width: 520px; }
+  fieldset { margin-bottom: 16px; }
+  label { display: block; margin: 8px 0; }
+  input[type=range] { width: 300px; }
+</style>
+</head>
+<body data-page="settings">
+<h1>Settings</h1>
+<form>
+  <fieldset><legend>Appearance</legend>
+    <label><input type="checkbox" name="dark_mode"> Dark mode</label>
+    <label>Language
+      <select name="language">
+        <option>English</option><option>Hindi</option><option>Marathi</option><option>Spanish</option>
+      </select>
+    </label>
+  </fieldset>
+  <fieldset><legend>Notifications</legend>
+    <label><input type="checkbox" name="notifications" checked> Email notifications</label>
+  </fieldset>
+  <fieldset><legend>Plan</legend>
+    <label><input type="radio" name="plan" value="monthly" checked> Monthly</label>
+    <label><input type="radio" name="plan" value="yearly"> Yearly</label>
+  </fieldset>
+  <fieldset><legend>Sound</legend>
+    <label>Volume <input type="range" name="volume" min="0" max="100" value="70" aria-label="Volume">
+      <output id="vol">70</output></label>
+  </fieldset>
+  <button type="submit">Save settings</button>
+</form>
+<p id="done" hidden>Settings saved.</p>
+<script>
+  document.querySelector('[name="volume"]').addEventListener("input", function (e) {
+    document.getElementById("vol").textContent = e.target.value;
+  });
+  document.querySelector("form").addEventListener("submit", function () {
+    window.report({ saved: true });
+  });
+</script>
+<script src="harness.js"></script>
+</body>
+</html>

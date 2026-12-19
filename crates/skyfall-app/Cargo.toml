@@ -1,0 +1,38 @@
+[package]
+name = "skyfall-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "SkyFall setup and settings window (native Win32, Direct2D)."
+
+[[bin]]
+name = "SkyFall"
+path = "src/main.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+# Direct2D + DirectWrite draw the window; Registry holds "start with Windows" and the app theme;
+# Controls supplies the single-line edit box for the API key; JobObjects ties the agent's
+# process tree to this app so nothing outlives it.
+windows = { workspace = true, features = [
+    "Foundation_Numerics",
+    "Win32_Graphics_Direct2D",
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_DirectWrite",
+    "Win32_Security",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_Storage_FileSystem",
+    "Win32_System_JobObjects",
+    "Win32_System_Pipes",
+    "Win32_System_Registry",
+    "Win32_UI_Controls",
+    "Win32_UI_Shell",
+] }
+
+[lints]
+workspace = true

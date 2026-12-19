@@ -1,0 +1,25 @@
+[package]
+name = "skyfall-overlay"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+skyfall-proto = { path = "../skyfall-proto" }
+thiserror.workspace = true
+tracing.workspace = true
+# `Win32_UI_Controls` adds `DRAWITEMSTRUCT` / `EM_LIMITTEXT` for the SkyTag panel's
+# owner-drawn buttons and single-line edit box (features are additive to the workspace set).
+# Direct2D + DirectWrite render the notes / capsule / marks into premultiplied-BGRA DIBs that are
+# presented with `UpdateLayeredWindow`; `Win32_System_Registry` reads the app light/dark theme.
+windows = { workspace = true, features = [
+    "Foundation_Numerics",
+    "Win32_Graphics_Direct2D",
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_DirectWrite",
+    "Win32_System_Registry",
+    "Win32_UI_Controls",
+] }
+
+[lints]
+workspace = true

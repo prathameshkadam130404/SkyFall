@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SkyFall test: Product page</title>
+<style>body { font-family: Segoe UI, sans-serif; margin: 40px; }</style>
+</head>
+<body data-page="article">
+<h1 id="t">Product</h1>
+<p>Product page used by the SkyFall task test set.</p>
+<a href="search.html">Back to search</a>
+<script>
+  const id = new URLSearchParams(location.search).get("id") || "";
+  document.getElementById("t").textContent = "Product " + id;
+  window.__extra = { opened: id };
+</script>
+<script src="harness.js"></script>
+</body>
+</html>

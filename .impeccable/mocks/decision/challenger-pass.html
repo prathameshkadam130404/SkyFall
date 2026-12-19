@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SkyFall - Pass and Gate Board</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:960px;height:640px;overflow:hidden;font:14px/20px "Segoe UI Variable Text","Segoe UI",sans-serif;color:#0F1720;background:#F5F6F7;display:grid;grid-template-columns:340px 1fr;gap:20px;padding:20px}
+.pass{background:#fff;border:1px solid #D5DAE0;display:flex;flex-direction:column}
+.seg{padding:16px 18px;border-bottom:2px dashed #D5DAE0}
+.seg small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#5B6B7A;font-weight:700}
+.seg strong{font-size:18px;font-weight:600}
+.stamp{float:right;border:2px solid #0F1720;padding:0 6px;font-size:11px;font-weight:700;transform:rotate(-4deg)}
+.stamp.no{border-color:#FF6A13;color:#C24A00}
+.code{margin:auto 18px 18px;height:56px;background:repeating-linear-gradient(90deg,#0F1720 0 2px,transparent 2px 5px,#0F1720 5px 6px,transparent 6px 9px)}
+.board{background:#0F1720;color:#fff;padding:18px 20px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.top strong{font-size:22px}
+.top button{height:36px;padding:0 18px;background:#FF6A13;border:0;color:#0F1720;font:700 14px "Segoe UI"}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9AA8B6;padding:6px 0;border-bottom:1px solid #2A3644}
+td{padding:9px 0;border-bottom:1px solid #1E2A37}
+tr.chg td{color:#FF8A3D}
+</style></head><body>
+<aside class="pass">
+ <div class="seg"><small>Passenger</small><strong>SkyFall on this PC</strong></div>
+ <div class="seg"><span class="stamp">OK</span><small>Microphone</small><strong>Realtek Array</strong></div>
+ <div class="seg"><span class="stamp">OK</span><small>Gemini key</small><strong>Set, free tier</strong></div>
+ <div class="seg"><span class="stamp no">LOGIN</span><small>Claude</small><strong>Sign in for hard tasks</strong></div>
+ <div class="code" aria-hidden="true"></div>
+</aside>
+<section class="board">
+ <div class="top"><strong>Listening</strong><button>Stop SkyFall</button></div>
+ <table>
+  <tr><th>Time</th><th>Action</th><th>Target</th><th>Status</th></tr>
+  <tr><td>22:43:56</td><td>Click</td><td>WhatsApp taskbar</td><td>Done</td></tr>
+  <tr><td>22:44:15</td><td>Click</td><td>Sakshi chat</td><td>Done</td></tr>
+  <tr class="chg"><td>22:44:15</td><td>Type</td><td>good night</td><td>Blocked</td></tr>
+  <tr><td>22:46:13</td><td>Reply</td><td>Opened Sakshi's chat</td><td>Shown</td></tr>
+  <tr><td>22:47:02</td><td>Type</td><td>Search: Sakshi</td><td>Done</td></tr>
+ </table>
+</section>
+</body></html>

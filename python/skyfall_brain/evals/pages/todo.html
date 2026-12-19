@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SkyFall test: To-do list</title>
+<style>
+  body { font-family: Segoe UI, sans-serif; margin: 40px; max-width: 520px; }
+  li { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+  li span { flex: 1; }
+</style>
+</head>
+<body data-page="todo">
+<h1>To-do list</h1>
+<div>
+  <input id="new" aria-label="New item" placeholder="New item">
+  <button id="add">Add</button>
+</div>
+<ul id="list"></ul>
+<script>
+  let items = [
+    { text: "Call plumber", done: false },
+    { text: "Pay electricity bill", done: true },
+    { text: "Old task", done: false },
+  ];
+  function render() {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+    items.forEach(function (item, i) {
+      const li = document.createElement("li");
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = item.done;
+      box.setAttribute("aria-label", "Done: " + item.text);
+      box.addEventListener("change", function () { item.done = box.checked; render(); });
+      const span = document.createElement("span");
+      span.textContent = item.text;
+      const del = document.createElement("button");
+      del.textContent = "Delete";
+      del.setAttribute("aria-label", "Delete " + item.text);
+      del.addEventListener("click", function () { items.splice(i, 1); render(); });
+      li.append(box, span, del);
+      list.appendChild(li);
+    });
+    window.__extra = {
+      items: items.map(x => x.text),
+      done: items.filter(x => x.done).map(x => x.text),
+    };
+    if (window.report) window.report();
+  }
+  function add() {
+    const input = document.getElementById("new");
+    const text = input.value.trim();
+    if (!text) return;
+    items.push({ text: text, done: false });
+    input.value = "";
+    render();
+  }
+  document.getElementById("add").addEventListener("click", add);
+  document.getElementById("new").addEventListener("keydown", function (e) { if (e.key === "Enter") add(); });
+  render();
+</script>
+<script src="harness.js"></script>
+</body>
+</html>

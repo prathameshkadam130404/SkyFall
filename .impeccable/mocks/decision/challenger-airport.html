@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SkyFall - Terminal Yellow</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:960px;height:640px;overflow:hidden;font:14px/20px "Segoe UI Variable Text","Segoe UI",sans-serif;color:#111;background:#fff}
+.band{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:20px;background:#FFD200;padding:22px 28px}
+.pict{width:64px;height:64px;background:#111;color:#FFD200;display:grid;place-items:center;font-size:30px;font-weight:700}
+.band small{display:block;font-weight:600}
+.band strong{display:block;font-size:34px;line-height:40px;font-weight:700}
+.arrow{font-size:40px;font-weight:700}
+.tabs{display:flex;gap:4px;padding:0 28px;background:#111}
+.tabs a{color:#fff;padding:12px 16px;text-decoration:none}
+.tabs a.on{background:#fff;color:#111;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:24px 28px;border:2px solid #111}
+.step{padding:16px;border-right:2px solid #111}
+.step:last-child{border-right:0}
+.step b{display:inline-grid;place-items:center;width:28px;height:28px;background:#111;color:#FFD200;margin-bottom:8px}
+.step.done b{background:#fff;color:#111;border:2px solid #111}
+.step.now{background:#FFF6C2}
+.step span{display:block;font-weight:600}
+.step em{font-style:normal;color:#444}
+.field{margin:0 28px;display:grid;grid-template-columns:1fr auto;gap:12px}
+.field label{grid-column:1/-1;font-weight:700}
+input{height:44px;border:2px solid #111;padding:0 12px;font:14px "Segoe UI"}
+button{height:44px;padding:0 22px;border:0;background:#111;color:#FFD200;font:700 14px "Segoe UI"}
+.note{margin:12px 28px;color:#444}
+</style></head><body>
+<div class="band"><div class="pict">B</div><div><small>Step 2 of 4</small><strong>Paste your Gemini API key</strong></div><div class="arrow">&rarr;</div></div>
+<nav class="tabs"><a class="on" href="#">Setup</a><a href="#">Status</a><a href="#">Settings</a></nav>
+<div class="steps">
+ <div class="step done"><b>A</b><span>Microphone</span><em>Works</em></div>
+ <div class="step now"><b>B</b><span>Gemini key</span><em>Needed to see and talk</em></div>
+ <div class="step"><b>C</b><span>Claude</span><em>Optional, for hard tasks</em></div>
+ <div class="step"><b>D</b><span>First command</span><em>Try "open Notepad"</em></div>
+</div>
+<div class="field"><label for="k">Gemini API key</label><input id="k" placeholder="Starts with AIza..."><button>Check key</button></div>
+<p class="note">Get a free key at aistudio.google.com &rarr; Get API key. SkyFall stores it in D:\SKYFALL\.env and never shows it again.</p>
+</body></html>

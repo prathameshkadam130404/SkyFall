@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SkyFall - Windows 11 standard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:960px;height:640px;overflow:hidden;font:14px/20px "Segoe UI Variable Text","Segoe UI",sans-serif;color:#1B1B1B;background:#F3F3F3;display:grid;grid-template-columns:240px 1fr}
+nav{padding:16px 8px}
+nav strong{display:block;padding:8px 12px 20px;font-size:14px;font-weight:600}
+nav a{display:block;padding:8px 12px;border-radius:4px;color:#1B1B1B;text-decoration:none;position:relative}
+nav a.on{background:#EAEAEA}
+nav a.on::before{content:"";position:absolute;left:0;top:10px;width:3px;height:16px;border-radius:2px;background:#005FB8}
+main{padding:24px 32px 24px 8px}
+h1{font-size:28px;line-height:36px;font-weight:600;margin-bottom:16px}
+.card{background:#fff;border:1px solid #E5E5E5;border-radius:6px;padding:16px 18px;margin-bottom:6px;display:flex;align-items:center;gap:14px}
+.card .t{flex:1}
+.card small{display:block;color:#5D5D5D;font-size:12px}
+.hero{padding:20px}
+.dot{width:12px;height:12px;border-radius:50%;background:#0F7B0F}
+button{height:32px;padding:0 16px;border-radius:4px;border:1px solid #D1D1D1;background:#FBFBFB;font:14px "Segoe UI"}
+button.p{background:#005FB8;color:#fff;border-color:#005FB8}
+.sw{width:40px;height:20px;border-radius:10px;background:#005FB8;position:relative}
+.sw::after{content:"";position:absolute;right:4px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff}
+.sw.off{background:#fff;border:1px solid #8A8A8A}
+.sw.off::after{left:4px;right:auto;background:#5D5D5D}
+</style></head><body>
+<nav><strong>SkyFall</strong><a class="on" href="#">Home</a><a href="#">Setup</a><a href="#">Voice</a><a href="#">Safety</a><a href="#">Activity</a></nav>
+<main>
+ <h1>Home</h1>
+ <div class="card hero"><i class="dot"></i><div class="t"><strong>SkyFall is listening</strong><small>Ctrl+Space to disarm. Esc twice stops any action.</small></div><button>Pause</button><button class="p">Stop</button></div>
+ <div class="card"><div class="t">Speak replies aloud<small>Replies appear as notes; turn on to also hear them</small></div><i class="sw off"></i></div>
+ <div class="card"><div class="t">Ask before sending or deleting<small>Countdown of 4 seconds you can cancel</small></div><i class="sw"></i></div>
+ <div class="card"><div class="t">Watch only<small>SkyFall explains and points, but never clicks or types</small></div><i class="sw off"></i></div>
+ <div class="card"><div class="t">Start with Windows<small>Open SkyFall when you sign in</small></div><i class="sw"></i></div>
+</main>
+</body></html>

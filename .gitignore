@@ -1,0 +1,41 @@
+# Toolchains, build caches, and virtual environments (strictly kept on D:\)
+.toolchain/
+target/
+.venv/
+
+# Runtime secrets & ephemeral state
+.env
+.env.*
+ops/runtime_token
+*.log
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+
+# Run logs from the SkyFall app (may contain what you said)
+logs/
+
+# Release builds (scripts/build_release.ps1)
+dist/
+
+# Personal runtime data: never publish (learned routines can hold what you typed into forms)
+ops/learned/
+ops/eval/
+ops/telemetry/
+ops/usage_ledger.json
+ops/mission_state.json
+outputs/
+reports/evals/
+# Agent session journals (command history)
+.governor/
+ops/app_catalog.json
+ops/runtime_token

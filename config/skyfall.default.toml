@@ -1,0 +1,152 @@
+# SkyFall Default Runtime Configuration
+# Relative paths are inside the SkyFall folder (the folder that holds this config/ folder).
+
+[ipc]
+host = "127.0.0.1"
+port = 9477
+token_path = "ops/runtime_token"
+max_frame_bytes = 8388608
+
+[capture]
+# idle_fps / burst_fps: daemon-side capture cadence only (read by skyfall-daemon).
+# They no longer pace the Gemini Live video uplink; live_fps does (Live accepts <= ~1 FPS).
+idle_fps = 4
+burst_fps = 8
+# Live video uplink: frames/sec (0.2..2.0), sent only when the screen changed.
+live_fps = 1.0
+# Live frames are downscaled in Rust to this width (0 = native resolution).
+live_max_width = 960
+# Input is verified with target-specific checks. There is no fixed post-action delay.
+jpeg_quality = 75
+dirty_block_size = 16
+dirty_luma_threshold = 12
+dirty_ratio_gate = 0.005
+
+[safety]
+# Allow observation, replies and annotations only. Block desktop control and scripts.
+guidance_only = false
+mouse_takeover_deadzone_px = 14
+double_escape_window_ms = 1000
+hotkey_toggle = "Ctrl+Space"
+require_confirmation_patterns = [
+  "rm ",
+  "Remove-Item",
+  "del ",
+  "format ",
+  "Delete",
+  "Send",
+  "Purchase",
+  "Checkout",
+]
+# "countdown": send/delete-like actions proceed after a visible, cancellable countdown
+# (Stop / Esc x2 / moving the mouse cancels, Ctrl+Space approves immediately).
+# "explicit": they wait for Ctrl+Space. Flagged shell commands and script paths ALWAYS
+# require explicit Ctrl+Space approval regardless of this mode.
+confirm_mode = "countdown"
+confirm_countdown_s = 4
+
+[voice]
+# Optional aliases for frequent sites. Live can open other URLs without registering them.
+sites = { youtube = "https://www.youtube.com/", gmail = "https://mail.google.com/" }
+local_previews = true
+# Scroll, page, next/previous tab and zoom run on-device the moment you stop speaking.
+local_commands = true
+# Silence (ms) that ends a spoken turn. 400 avoids splitting "Go to ... Sakshi" into two turns.
+endpoint_ms = 400
+# Smart Turn (on-device) ends your turn as soon as the sentence sounds finished; a sentence that
+# sounds unfinished still ends after smart_turn_fallback_ms of silence.
+smart_turn = true
+smart_turn_threshold = 0.7
+smart_turn_fallback_ms = 700
+# Disable microphone capture and uploads, including after reconnect and hotkey re-arm.
+typed_only = false
+# Local spelling checks before YouTube searches. Include both plausible identities.
+search_names = ["Varun Mayya", "Varun Dhawan"]
+# false (default): text-first replies in the panel, model audio is never played (no echo).
+# true: replies are also spoken, with the duplex engine's echo gate active.
+voice_replies = false
+# Mic echo gate: while replies play (and echo_tail_ms + device latency after), no mic audio is
+# sent to Live, so the model cannot hear and interrupt itself.
+echo_gate = true
+echo_tail_ms = 320
+# Who acts on screen content. "executor": the voice model listens and talks; every click,
+# typing or key press goes to the task agent, which sees the full screenshot plus numbered
+# controls and checks each step's effect. "voice": the voice model clicks and types itself.
+screen_actions = "executor"
+
+[overlay]
+hud_enabled = true
+default_ttl_ms = 3500
+alpha = 235
+# true: OBS/screen sharing can see notes, marks and the status capsule. SkyFall's own
+# grounding and Live frames still exclude them.
+capture_visible = false
+note_ttl_ms = 4500
+# SkyFall's own pointer: clicks borrow your pointer for a moment and put it back where you left
+# it, so you can keep using your mouse. false = the real pointer glides to each target.
+agent_pointer = true
+agent_pointer_lead_ms = 120
+
+[uia]
+max_depth = 24
+max_nodes = 500
+
+[models]
+local_vram_budget_mb = 3500
+live_stream_model = "gemini-4-live"
+# Enable only for Live models with asynchronous function calling (else the socket closes, 1007).
+live_async_tools = false
+fast_gate_model = "gemini-4-hydrogen"
+fast_gate_fallback = "gemini-3.8-flash"
+deep_planner_model = "gemini-4-carbon"
+# The task agent finishes multi-step goals by itself; these models reason over each screen.
+task_models = ["gemini-3.7-flash", "gemini-3.1-flash-lite", "gemini-3.5-flash"]
+task_thinking = "low"
+# "codex": the task agent thinks on your ChatGPT plan through your own installed Codex CLI
+# (run `codex` once and sign in). Falls back to task_models whenever Codex fails.
+task_lane = "gemini"
+codex_model = ""
+codex_effort = "low"
+local_grounder_model = "GUI-Actor-3B-Q4_K_M"
+# Live video resolution: "low" is about 4x cheaper per frame than "medium".
+live_media_resolution = "low"
+# Sliding-window context compression: once history reaches trigger, trim it to target.
+live_context_trigger_tokens = 24000
+live_context_target_tokens = 12000
+
+[grounding]
+# Local lane (UIA + OCR scoped to the model's box hint) and cloud lane budgets.
+fast_budget_ms = 450
+slow_budget_ms = 6000
+hint_margin_ratio = 0.6
+hint_min_margin_norm = 25.0
+# On-device click model (llama.cpp + a GUI grounding model in .toolchain/models), asked before
+# the cloud; it turns itself off on PCs where it is slower than on_device_max_ms.
+on_device = true
+on_device_wait_ms = 1300
+on_device_max_ms = 1500
+
+[creative]
+# Real-time work in creative apps. The fast models start together and the first to write a
+# usable step does the work (first change in about a second); a strong model then checks the
+# result from a picture of the app and streams fixes. Models out of quota are skipped.
+fast_models = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"]
+strong_models = ["gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.7-flash", "gemini-4-carbon"]
+review_rounds = 2
+image_models = ["gemini-3.1-flash-image", "gemini-3.1-flash-lite-image", "gemini-3-pro-image"]
+image_folder = "outputs/images"
+# Add apps that can be driven by script, for example an app with a COM JavaScript host:
+# [[creative.surfaces]]
+# key = "myapp"
+# label = "My App"
+# processes = ["myapp"]
+# kind = "com_javascript"
+# language = "JavaScript"
+# comment = "//"
+# progid = "MyApp.Application"
+# method = "DoJavaScript"
+
+[eval]
+# On only while running SkyFall's task test set (python -m skyfall_brain.evals): SkyFall then
+# takes typed commands from ops/eval/inbox and logs timings to ops/eval/events.jsonl.
+inbox = true

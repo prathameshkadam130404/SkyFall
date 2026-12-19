@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyFall Mission Control</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-alt: #172033;
+      --border: #24304a;
+      --text: #e6edf7;
+      --muted: #8fa3c0;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.45;
+      padding: 20px;
+    }
+    .container { max-width: 1360px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px 20px;
+    }
+    .title-wrap h1 { margin: 0; font-size: 22px; letter-spacing: 0.4px; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-top: 2px; font-family: var(--mono); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--panel-alt); font-family: var(--mono);
+    }
+    .badge.ok { border-color: rgba(34,197,94,.45); color: #86efac; background: rgba(34,197,94,.12); }
+    .badge.warn { border-color: rgba(245,158,11,.45); color: #fcd34d; background: rgba(245,158,11,.12); }
+    .badge.err { border-color: rgba(239,68,68,.5); color: #fca5a5; background: rgba(239,68,68,.14); }
+    .badge.info { border-color: rgba(56,189,248,.45); color: #7dd3fc; background: rgba(56,189,248,.12); }
+
+    .grid-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .grid-main { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+    @media (max-width: 980px) { .grid-main { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card h2 {
+      margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.9px;
+      color: var(--muted); display: flex; justify-content: space-between; align-items: center;
+    }
+    .big-pct { font-size: 36px; font-weight: 700; font-family: var(--mono); color: var(--accent); }
+    .bar-track {
+      width: 100%; height: 10px; background: #0a0e16; border-radius: 999px;
+      overflow: hidden; border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8);
+      transition: width 0.35s ease;
+    }
+    .bar-fill.done { background: linear-gradient(90deg, #16a34a, #4ade80); }
+    .bar-fill.blocked { background: linear-gradient(90deg, #dc2626, #f87171); }
+
+    .milestone {
+      padding: 10px 12px; border-radius: 8px; background: var(--panel-alt);
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px;
+    }
+    .milestone-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 13px; }
+    .milestone-title { font-weight: 600; }
+    .milestone-notes { font-size: 12px; color: var(--muted); }
+    .mono { font-family: var(--mono); }
+
+    .item-box {
+      padding: 10px 12px; border-radius: 8px; background: var(--panel-alt);
+      border: 1px solid var(--border); font-size: 13px;
+    }
+    .item-box.err-box { border-left: 3px solid var(--err); }
+    .item-box.ok-box { border-left: 3px solid var(--ok); }
+    .item-box.warn-box { border-left: 3px solid var(--warn); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 11px; }
+    .check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+    .empty { color: var(--muted); font-size: 13px; font-style: italic; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title-wrap">
+        <h1>SKYFALL MISSION CONTROL</h1>
+        <div class="subtitle" id="meta-line">Loading telemetry...</div>
+      </div>
+      <div class="badges" id="header-badges"></div>
+    </div>
+
+    <div class="grid-top">
+      <div class="card">
+        <h2><span>Overall Completion</span><span class="mono" id="phase-label"></span></h2>
+        <div class="big-pct" id="overall-pct">0%</div>
+        <div class="bar-track"><div class="bar-fill" id="overall-bar" style="width:0%"></div></div>
+        <div class="mono" style="font-size:12px; color:var(--muted)" id="active-agent"></div>
+      </div>
+
+      <div class="card">
+        <h2><span>Currently Executing</span><span class="badge info" id="live-dot">LIVE</span></h2>
+        <div style="font-size:15px; font-weight:600;" id="current-task">-</div>
+        <div id="plan-banner" class="item-box ok-box">Plan adherence: ON_BASELINE_PLAN</div>
+      </div>
+
+      <div class="card">
+        <h2><span>D:\ Drive Isolation Guard</span><span class="mono">C: Protect</span></h2>
+        <div id="disk-boxes" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <div class="card">
+        <h2><span>Phase & Component Progress</span><span class="mono" id="milestone-summary"></span></h2>
+        <div id="milestones-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="card">
+          <h2><span>Failures & Self-Healing Log</span><span class="mono" id="failure-count"></span></h2>
+          <div id="failures-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <div class="card">
+          <h2><span>Code QA Agent Audits</span><span class="mono" id="qa-count"></span></h2>
+          <div id="qa-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <div class="card">
+          <h2><span>Plan Changes</span><span class="mono" id="plan-count"></span></h2>
+          <div id="plan-changes-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span>Verification Gates (Build / Lint / Type / Test)</span></h2>
+      <div class="check-grid" id="checks-grid"></div>
+    </div>
+
+    <div class="grid-main">
+      <div class="card">
+        <h2><span>Gemini Model & Token Optimization Matrix</span></h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Tier</th><th>Model ID</th><th>Role</th><th>Token Optimization</th><th>Cost</th></tr>
+            </thead>
+            <tbody id="gemini-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span>Details Needed From You (Phase 3+ Readiness)</span></h2>
+        <div id="user-inputs-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function statusBadge(status) {
+      const map = {
+        done: 'ok', passed: 'ok', pass: 'ok', resolved: 'ok', ok: 'ok',
+        in_progress: 'info', pass_with_fixes: 'warn', investigating: 'warn', warning: 'warn',
+        blocked: 'err', failed: 'err', fail: 'err', critical: 'err',
+        pending: ''
+      };
+      return `<span class="badge ${map[status] || ''}">${esc(status.toUpperCase())}</span>`;
+    }
+
+    async function refresh() {
+      try {
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const st = await res.json();
+
+        document.getElementById('meta-line').textContent =
+          `Root: ${st.workspace_root} | Last Update: ${st.updated_at} | Auto-poll: 1.5s`;
+        document.getElementById('phase-label').textContent = st.current_phase;
+        document.getElementById('overall-pct').textContent = `${st.overall_progress_pct}%`;
+        document.getElementById('overall-bar').style.width = `${st.overall_progress_pct}%`;
+        document.getElementById('active-agent').textContent = `Active Agent: ${st.active_agent}`;
+        document.getElementById('current-task').textContent = st.current_task;
+
+        const planCls = st.plan_status === 'ON_BASELINE_PLAN' ? 'ok' : 'warn';
+        document.getElementById('header-badges').innerHTML =
+          `<span class="badge ${planCls}">${esc(st.plan_status)}</span>` +
+          `<span class="badge info">Agent: ${esc(st.active_agent)}</span>`;
+
+        const planBanner = document.getElementById('plan-banner');
+        planBanner.className = `item-box ${st.plan_status === 'ON_BASELINE_PLAN' ? 'ok-box' : 'warn-box'}`;
+        planBanner.textContent = st.plan_status === 'ON_BASELINE_PLAN'
+          ? 'Plan status: ON_BASELINE_PLAN (No unapproved architectural deviations)'
+          : `Plan status: ${st.plan_status} (${st.plan_changes.length} change(s) logged below)`;
+
+        document.getElementById('disk-boxes').innerHTML = st.disks.map(d => {
+          const pctUsed = d.total_gb > 0 ? Math.round((d.used_gb / d.total_gb) * 100) : 0;
+          const extra = d.drive === 'C:' ? ` (Baseline: ${st.baseline_c_free_gb} GB)` : ' (Active Workspace)';
+          return `<div class="item-box ${d.status === 'ok' ? 'ok-box' : 'warn-box'}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong class="mono">${esc(d.drive)} ${esc(extra)}</strong>
+              ${statusBadge(d.status)}
+            </div>
+            <div class="mono" style="font-size:12px;color:var(--muted);margin-top:4px;">
+              Free: ${d.free_gb} GB / ${d.total_gb} GB (${pctUsed}% used)
+            </div>
+          </div>`;
+        }).join('');
+
+        const doneCount = st.milestones.filter(m => m.status === 'done').length;
+        document.getElementById('milestone-summary').textContent = `${doneCount}/${st.milestones.length} done`;
+        document.getElementById('milestones-list').innerHTML = st.milestones.map(m => {
+          const barCls = m.status === 'done' ? 'done' : (m.status === 'blocked' ? 'blocked' : '');
+          return `<div class="milestone">
+            <div class="milestone-head">
+              <span class="milestone-title"><span class="mono" style="color:var(--accent)">[${esc(m.phase)}]</span> ${esc(m.title)}</span>
+              <span>${statusBadge(m.status)} <strong class="mono">${m.progress_pct}%</strong></span>
+            </div>
+            <div class="bar-track"><div class="bar-fill ${barCls}" style="width:${m.progress_pct}%"></div></div>
+            <div class="milestone-notes">${esc(m.notes)}</div>
+          </div>`;
+        }).join('');
+
+        const openFail = st.failures.filter(f => f.status !== 'resolved').length;
+        document.getElementById('failure-count').textContent = `${openFail} open / ${st.failures.length} total`;
+        document.getElementById('failures-list').innerHTML = st.failures.length === 0
+          ? '<div class="empty">Zero failures encountered so far.</div>'
+          : st.failures.slice().reverse().map(f => `
+            <div class="item-box ${f.status === 'resolved' ? 'ok-box' : 'err-box'}">
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                <strong class="mono">${esc(f.id)} · ${esc(f.component)}</strong>
+                ${statusBadge(f.status)}
+              </div>
+              <div style="margin-top:4px;"><strong>Error:</strong> ${esc(f.error_summary)}</div>
+              <div style="margin-top:4px;color:var(--muted);"><strong>Solution:</strong> ${esc(f.resolution_strategy)}</div>
+            </div>`).join('');
+
+        document.getElementById('qa-count').textContent = `${st.qa_audits.length} run(s)`;
+        document.getElementById('qa-list').innerHTML = st.qa_audits.length === 0
+          ? '<div class="empty">QA verifier queued for Phase 1 baseline gate.</div>'
+          : st.qa_audits.slice().reverse().map(q => `
+            <div class="item-box ${q.verdict === 'fail' ? 'err-box' : 'ok-box'}">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong class="mono">${esc(q.gate)}</strong>
+                ${statusBadge(q.verdict)}
+              </div>
+              <div style="margin-top:4px;color:var(--muted);">${esc(q.summary)} (Findings: ${q.findings_count})</div>
+            </div>`).join('');
+
+        document.getElementById('plan-count').textContent = `${st.plan_changes.length} change(s)`;
+        document.getElementById('plan-changes-list').innerHTML = st.plan_changes.length === 0
+          ? '<div class="empty">No deviations from approved plan.</div>'
+          : st.plan_changes.slice().reverse().map(p => `
+            <div class="item-box warn-box">
+              <strong class="mono">${esc(p.id)} · ${esc(p.timestamp)}</strong>
+              <div><strong>Reason:</strong> ${esc(p.reason)}</div>
+              <div style="color:var(--muted)"><strong>Change:</strong> ${esc(p.old_plan)} → ${esc(p.new_plan)}</div>
+            </div>`).join('');
+
+        document.getElementById('checks-grid').innerHTML = st.checks.map(c => `
+          <div class="item-box ${c.status === 'passed' ? 'ok-box' : (c.status === 'failed' ? 'err-box' : '')}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong class="mono" style="font-size:12px;">${esc(c.name)}</strong>
+              ${statusBadge(c.status)}
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">${esc(c.detail)}</div>
+          </div>`).join('');
+
+        document.getElementById('gemini-body').innerHTML = st.gemini_matrix.map(g => `
+          <tr>
+            <td><strong>${esc(g.tier)}</strong></td>
+            <td class="mono" style="color:var(--accent);">${esc(g.model_id)}</td>
+            <td>${esc(g.role)}</td>
+            <td>${esc(g.token_strategy)}</td>
+            <td class="mono">${esc(g.cost_tier)}</td>
+          </tr>`).join('');
+
+        document.getElementById('user-inputs-list').innerHTML = st.user_inputs_needed.map(u => `
+          <div class="item-box ${u.provided ? 'ok-box' : 'warn-box'}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>[${esc(u.phase)}] ${esc(u.title)}</strong>
+              <span class="badge ${u.provided ? 'ok' : (u.required_now ? 'err' : 'warn')}">
+                ${u.provided ? 'PROVIDED' : (u.required_now ? 'NEEDED NOW' : 'FOR LATER PHASE')}
+              </span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">${esc(u.why_needed)}</div>
+          </div>`).join('');
+      } catch (err) {
+        document.getElementById('live-dot').textContent = 'OFFLINE';
+        document.getElementById('live-dot').className = 'badge err';
+      }
+    }
+
+    refresh();
+    setInterval(refresh, 1500);
+  </script>
+</body>
+</html>
