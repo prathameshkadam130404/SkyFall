@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://prathameshkadam130404.github.io/SkyFall/"><b>Website</b></a> ·
-  <a href="https://prathameshkadam130404.github.io/SkyFall/download/SkyFall-win-x64.zip"><b>Download for Windows</b></a> ·
+  <a href="https://huggingface.co/PrathameshKadam130404/SkyFall/resolve/main/SkyFall-win-x64.zip?download=true"><b>Download for Windows</b></a> ·
   <a href="docs/INSTALL.md">Install guide</a>
 </p>
 
