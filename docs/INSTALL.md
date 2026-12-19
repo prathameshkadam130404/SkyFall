@@ -15,7 +15,7 @@ draw on what it's talking about.
 
 1. Open the project's **Releases** page on GitHub. It's in the right-hand column of the
    repository page.
-2. Under the newest release, download **`SkyFall-<version>-win-x64.zip`** (about 200 MB).
+2. Under the newest release, download **`SkyFall-<version>-win-x64.zip`** (about 80 MB).
 
 ## 2. Unzip
 
