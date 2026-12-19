@@ -30,6 +30,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           HF_REPO: ${{ vars.HF_REPO }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           mkdir -p site/download
           tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
@@ -38,7 +39,16 @@ jobs:
           mv "$zip" site/download/SkyFall-win-x64.zip
           size=$(stat -c %s site/download/SkyFall-win-x64.zip)
           url=""
-          if [ -n "$HF_REPO" ]; then url="https://huggingface.co/$HF_REPO/resolve/main/SkyFall-win-x64.zip?download=true"; fi
+          repo="$HF_REPO"
+          if [ -z "$repo" ] && [ -n "$HF_TOKEN" ]; then
+            name=$(curl -sf -H "Authorization: Bearer $HF_TOKEN" https://huggingface.co/api/whoami-v2 | jq -r '.name // empty')
+            [ -n "$name" ] && repo="$name/SkyFall"
+          fi
+          if [ -n "$repo" ]; then
+            mirror="https://huggingface.co/$repo/resolve/main/SkyFall-win-x64.zip"
+            # Use the mirror only once it really holds the zip.
+            if curl -sfIL -o /dev/null "$mirror"; then url="$mirror?download=true"; fi
+          fi
           printf '{"version":"%s","size":%s,"url":"%s"}\n' "${tag#v}" "$size" "$url" > site/download/latest.json
           cat site/download/latest.json
       - uses: actions/configure-pages@v5

@@ -34,14 +34,26 @@ jobs:
           files: dist/*.zip
           generate_release_notes: true
       - name: Mirror the zip to Hugging Face (fast worldwide downloads)
-        if: github.ref_type == 'tag' && vars.HF_REPO != ''
+        if: github.ref_type == 'tag'
         shell: pwsh
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_REPO: ${{ vars.HF_REPO }}
         run: |
+          if (-not $env:HF_TOKEN) { Write-Host "No HF_TOKEN secret: skipping the mirror."; exit 0 }
           python -m pip install --quiet "huggingface_hub>=0.26"
           $zip = (Get-ChildItem dist\*.zip | Select-Object -First 1).FullName
-          python -c "import os, sys; from huggingface_hub import HfApi; api = HfApi(token=os.environ['HF_TOKEN']); api.create_repo('${{ vars.HF_REPO }}', exist_ok=True); api.upload_file(path_or_fileobj=sys.argv[1], path_in_repo='SkyFall-win-x64.zip', repo_id='${{ vars.HF_REPO }}', commit_message='SkyFall ${{ github.ref_name }}')" $zip
+          $script = @'
+          import os, sys
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          repo = os.environ.get("HF_REPO") or f"{api.whoami()['name']}/SkyFall"
+          api.create_repo(repo, exist_ok=True)
+          api.upload_file(path_or_fileobj=sys.argv[1], path_in_repo="SkyFall-win-x64.zip",
+                          repo_id=repo, commit_message="SkyFall " + sys.argv[2])
+          print("Mirrored to https://huggingface.co/" + repo)
+          '@
+          python -c $script $zip "${{ github.ref_name }}"
       - name: Refresh the website's download
         if: github.ref_type == 'tag'
         env:
