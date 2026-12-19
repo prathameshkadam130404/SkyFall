@@ -149,4 +149,4 @@ image_folder = "outputs/images"
 [eval]
 # On only while running SkyFall's task test set (python -m skyfall_brain.evals): SkyFall then
 # takes typed commands from ops/eval/inbox and logs timings to ops/eval/events.jsonl.
-inbox = true
+inbox = false

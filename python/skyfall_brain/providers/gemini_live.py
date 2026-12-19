@@ -62,6 +62,8 @@ GATE_MODEL_CANDIDATES: tuple[str, ...] = (
     "gemini-2.5-flash",
 )
 GATE_PROBE_TIMEOUT_S = 6.0
+MODEL_LIST_TIMEOUT_S = 20.0
+"""Startup must never wait forever on Google: past this, say the service can't be reached."""
 """Longest a startup check of one quick-check model may take before the next is tried."""
 
 SYSTEM_INSTRUCTION_LIVE = (
@@ -840,14 +842,24 @@ async def resolve_models(
     bidi_models: list[str] = []
     gen_models: list[str] = []
 
-    pager = await client.aio.models.list()
-    async for model in pager:
-        short_name = _strip_models_prefix(model.name or "")
-        actions = set(model.supported_actions or [])
-        if "bidiGenerateContent" in actions:
-            bidi_models.append(short_name)
-        if "generateContent" in actions:
-            gen_models.append(short_name)
+    async def list_models() -> None:
+        pager = await client.aio.models.list()
+        async for model in pager:
+            short_name = _strip_models_prefix(model.name or "")
+            actions = set(model.supported_actions or [])
+            if "bidiGenerateContent" in actions:
+                bidi_models.append(short_name)
+            if "generateContent" in actions:
+                gen_models.append(short_name)
+
+    try:
+        await asyncio.wait_for(list_models(), timeout=MODEL_LIST_TIMEOUT_S)
+    except TimeoutError as exc:
+        raise GeminiConfigError(
+            f"Could not reach Google's Gemini service within {MODEL_LIST_TIMEOUT_S:.0f} s. "
+            "Check the internet connection (a firewall, VPN or proxy may be blocking "
+            "generativelanguage.googleapis.com) and start SkyFall again."
+        ) from exc
 
     if not bidi_models:
         raise GeminiConfigError(
@@ -863,11 +875,10 @@ async def resolve_models(
     record = ledger if ledger is not None else shared_ledger()
     usable = record.filter(listed) or listed
     chosen_gate = usable[0] if usable else default_gate
-    if probe:
-        for gate in usable:
-            if await _gate_answers(client, gate, record):
-                chosen_gate = gate
-                break
+    if probe and usable:
+        # All candidates at once, so startup waits one probe time at most, not one per model.
+        answers = await asyncio.gather(*(_gate_answers(client, gate, record) for gate in usable))
+        chosen_gate = next((gate for gate, ok in zip(usable, answers, strict=True) if ok), chosen_gate)
 
     return ResolvedModels(
         live_model=chosen_live,

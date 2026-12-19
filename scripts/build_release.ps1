@@ -93,6 +93,12 @@ if ($SitePackages) {
     Remove-Item $requirements
 }
 
+Write-Host "    Precompiling Python (much faster first start on a new PC)..."
+# A few bundled files are deliberately not valid Python 3.13 (library test data); those are
+# skipped, so the exit code is not treated as a failure.
+& (Join-Path $runtime "python.exe") -m compileall -q -j 0 (Join-Path $runtime "Lib") (Join-Path $out "python") | Out-Null
+$global:LASTEXITCODE = 0
+
 Write-Host "    Adding the small local speech models..."
 # Smart Turn v3 (BSD-2, 8 MB) hears when you've finished speaking; Vosk small English
 # (Apache 2.0, 68 MB) gives instant local transcripts for quick commands. Copied from this PC's

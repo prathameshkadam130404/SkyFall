@@ -253,7 +253,10 @@ async def _run_live_agent(
                 fallback_gate=cfg.models.fast_gate_fallback,
                 probe=True,
             )
-            await asyncio.to_thread(catalog.load_or_refresh)
+            # Installed-app scan in the background: on a PC with slow or network drives it can
+            # take a while, and nothing needs it before the first "open ..." request.
+            catalog_scan = asyncio.create_task(asyncio.to_thread(catalog.load_or_refresh))
+            catalog_scan.add_done_callback(lambda t: t.cancelled() or t.exception())
             router = CognitiveRouter(client=client)
             fast_grounder_client = create_fast_grounder_client()
             grounder = VisualGrounder(
