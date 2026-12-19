@@ -57,8 +57,9 @@ New-Item -ItemType Directory -Force $out, (Join-Path $out "config") | Out-Null
 
 Write-Host "1/4 Building the app (Rust, release)..."
 Invoke-Checked "cargo build" { cargo build --release --workspace }
-Copy-Item (Join-Path $root "target\release\SkyFall.exe") $out
-Copy-Item (Join-Path $root "target\release\skyfall-daemon.exe") $out
+$targetDir = (cargo metadata --format-version 1 --no-deps | ConvertFrom-Json).target_directory
+Copy-Item (Join-Path $targetDir "release\SkyFall.exe") $out
+Copy-Item (Join-Path $targetDir "release\skyfall-daemon.exe") $out
 
 Write-Host "2/4 Copying SkyFall's brain and settings..."
 Copy-Tree (Join-Path $root "python\skyfall_brain") (Join-Path $out "python\skyfall_brain") @("__pycache__", ".governor")
