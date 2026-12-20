@@ -75,8 +75,11 @@ async def research(
     purpose: str = "",
     ledger: QuotaLedger | None = None,
     timeout_s: float = RESEARCH_TIMEOUT_S,
+    prompt: str | None = None,
 ) -> ResearchNotes:
-    """Grounded notes from the first model that answers. Raises RuntimeError when none does."""
+    """Grounded notes from the first model that answers. Raises RuntimeError when none does.
+    `prompt` replaces the default notes prompt; it should start with "Search the web and answer"
+    so the no-search fallback can reword it."""
     if client is None:
         raise RuntimeError("No model client for web research")
     book = ledger if ledger is not None else shared_ledger()
@@ -85,7 +88,7 @@ async def research(
         tools=[types.Tool(google_search=types.GoogleSearch())],
     )
     errors: list[str] = []
-    prompt = research_prompt(question, purpose)
+    prompt = prompt or research_prompt(question, purpose)
     candidates = [m for m in dict.fromkeys(models) if m]
     for model in candidates:
         key = SEARCH_KEY_PREFIX + model

@@ -147,3 +147,34 @@ def test_the_not_installed_memory_expires() -> None:
     missing = {"davinci resolve": 100.0}
     assert missing_app_in("Open DaVinci Resolve", missing, 100.0 + 10_000) is None
     assert missing == {}
+
+
+class _FirstSlow(_Models):
+    """The first request to the only model hangs; a resend answers at once."""
+
+    async def generate_content(self, *, model: str, **_: object) -> object:
+        self.calls.append(model)
+        if len(self.calls) == 1:
+            await asyncio.sleep(5.0)
+        return _Resp(f"answer from {model}")
+
+
+def test_a_stuck_request_to_the_only_model_is_resent() -> None:
+    models = _FirstSlow({"only": 0.0})
+    reasoner = Reasoner(
+        _Client(models),  # type: ignore[arg-type]
+        ["only"],
+        ledger=QuotaLedger(path=None),
+        hedge_s=0.05,
+    )
+    assert asyncio.run(reasoner("look", None)) == "answer from only"
+    assert models.calls == ["only", "only"]
+
+
+def test_backup_timing_follows_recent_answer_times() -> None:
+    reasoner = Reasoner(None, ["m"], ledger=QuotaLedger(path=None), hedge_s=5.0)
+    assert reasoner.hedge_after_s == 5.0
+    reasoner._recent_ms.extend([1000, 1100, 900])
+    assert abs(reasoner.hedge_after_s - 1.8) < 1e-9
+    reasoner._recent_ms.extend([100, 100, 100, 100])
+    assert reasoner.hedge_after_s == 1.5

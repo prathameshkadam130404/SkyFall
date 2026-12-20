@@ -173,6 +173,12 @@ TOOLS_HELP = "\n".join(
     ]
 )
 
+KNOWLEDGE_HEADING = (
+    "KNOWN ABOUT THIS APP (looked up on the web or learned from earlier use; trust the "
+    "screen if it differs):\n"
+)
+STEPS_HEADING = "STEPS SO FAR:\n"
+
 RULES = "\n".join(
     [
         "You are SkyFall's task agent on the user's Windows 11 PC. You finish the user's goal "
@@ -292,12 +298,8 @@ def build_prompt(
         f"GOAL: {goal}",
         "USER NOTES (newest last):\n" + ("\n".join(f"- {n}" for n in notes) if notes else "(none)"),
         "FOUND SO FAR:\n" + ("\n\n".join(facts) if facts else "(nothing yet)"),
-        *(
-            ["KNOWN ABOUT THIS APP (from earlier use; trust the screen if it differs):\n" + knowledge]
-            if knowledge
-            else []
-        ),
-        "STEPS SO FAR:\n" + ("\n".join(history[-HISTORY_KEPT:]) if history else "(none yet)"),
+        *([KNOWLEDGE_HEADING + knowledge] if knowledge else []),
+        STEPS_HEADING + ("\n".join(history[-HISTORY_KEPT:]) if history else "(none yet)"),
         f"WINDOWS (front first):\n{observation.layout or '(none)'}",
         f"FRONT WINDOW: {observation.front or '(desktop)'}",
         *([f"RECENT CONTEXT:\n{observation.context}"] if observation.context else []),
@@ -579,6 +581,14 @@ class TaskPilot:
         if cleaned and (not self.notes or self.notes[-1] != cleaned):
             self.notes.append(cleaned)
             self._note_arrived.set()
+
+    def refresh_knowledge(self, prompt: str) -> str:
+        """`prompt` with the current app knowledge in it (it may have arrived after the prompt was
+        built); unchanged when there is none or it is already there."""
+        if not self.knowledge or KNOWLEDGE_HEADING in prompt or STEPS_HEADING not in prompt:
+            return prompt
+        head, _, tail = prompt.partition(STEPS_HEADING)
+        return f"{head}{KNOWLEDGE_HEADING}{self.knowledge}\n\n{STEPS_HEADING}{tail}"
 
     async def run(self) -> PilotOutcome:
         started = time.monotonic()

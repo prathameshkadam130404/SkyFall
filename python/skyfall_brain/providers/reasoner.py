@@ -9,7 +9,9 @@ and the next one is tried.
 from __future__ import annotations
 
 import asyncio
+import statistics
 import time
+from collections import deque
 from collections.abc import Sequence
 
 from google import genai
@@ -19,6 +21,12 @@ from skyfall_brain.providers.quota_ledger import QuotaLedger, shared_ledger
 
 DEFAULT_TIMEOUT_S = 30.0
 DEFAULT_HEDGE_S = 5.0
+MIN_HEDGE_S = 1.5
+HEDGE_FACTOR = 1.8
+"""The backup request starts at HEDGE_FACTOR x the median of recent answer times (never sooner
+than MIN_HEDGE_S, never later than `hedge_s`): a stuck request is raced in about two normal
+answer times instead of waiting out a fixed delay."""
+RECENT_KEPT = 12
 """A good decision takes the best model about 2-4 s; past this the next model races it."""
 DEMOTE_S = 300.0
 """A model that lost a race to a later one (slow or queueing) goes to the back for this long, so
@@ -54,6 +62,7 @@ class Reasoner:
         self._ledger = ledger if ledger is not None else shared_ledger()
         self._timeout_s = timeout_s
         self._hedge_s = max(0.5, hedge_s)
+        self._recent_ms: deque[int] = deque(maxlen=RECENT_KEPT)
         self._variant: dict[str, int] = {}
         self._demoted_until: dict[str, float] = {}
         self._usage: dict[str, dict[str, int]] = {}
@@ -74,6 +83,14 @@ class Reasoner:
     @level.setter
     def level(self, value: str) -> None:
         self._level = value
+
+    @property
+    def hedge_after_s(self) -> float:
+        """When the backup request starts, from how fast recent answers came."""
+        if len(self._recent_ms) < 3:
+            return self._hedge_s
+        typical = statistics.median(self._recent_ms) / 1000
+        return min(self._hedge_s, max(MIN_HEDGE_S, typical * HEDGE_FACTOR))
 
     async def __call__(self, prompt: str, image_jpeg: bytes | None) -> str:
         """The first usable answer. The best model starts first; if it has not answered after
@@ -102,13 +119,25 @@ class Reasoner:
 
         started = time.monotonic()
         start_next()
+        # With one model left, a stuck request is raced once by the same request sent again:
+        # most slow answers are one slow server, not a slow model.
+        resent = False
         try:
             while running:
+                can_race = bool(queue) or not resent
                 done, _ = await asyncio.wait(
-                    running, timeout=self._hedge_s if queue else None, return_when=asyncio.FIRST_COMPLETED
+                    running,
+                    timeout=self.hedge_after_s if can_race else None,
+                    return_when=asyncio.FIRST_COMPLETED,
                 )
                 if not done:
-                    start_next()  # the leader is slow: let the next model race it
+                    if queue:
+                        start_next()  # the leader is slow: let the next model race it
+                    else:
+                        resent = True
+                        leader = started_order[0]
+                        started_order.append(leader)
+                        running[asyncio.create_task(self._timed(leader, contents))] = leader
                     continue
                 for task in done:
                     model = running.pop(task)
@@ -123,6 +152,7 @@ class Reasoner:
                         self._ledger.record_ok(model)
                         self.last_model = model
                         self.last_ms = round((time.monotonic() - started) * 1000)
+                        self._recent_ms.append(self.last_ms)
                         self.last_usage = self._usage.pop(model, {})
                         return text
                     if isinstance(exc, TimeoutError):

@@ -211,6 +211,12 @@ class AppGuidebook:
             notes.guides.pop(next(iter(notes.guides)))
         self._save()
 
+    def drop_guide(self, app: str, goal: str) -> None:
+        """Forget a how-to that did not lead to success, so the next try looks it up again."""
+        notes = self._apps.get(self.app_key(app))
+        if notes is not None and notes.guides.pop(goal_key(goal), None) is not None:
+            self._save()
+
     def add_lessons(self, app: str, lessons: list[str]) -> None:
         notes = self._apps.setdefault(self.app_key(app), AppNotes())
         for lesson in lessons:
@@ -228,12 +234,14 @@ class AppGuidebook:
 
 
 def guide_prompt(goal: str, app: str, title: str) -> str:
-    """Asks a model what it knows about doing `goal` in `app`: a generative how-to guideline."""
+    """A how-to lookup for doing `goal` in `app`, answered from a web search (the app's own help
+    pages first). Starts with the words `web_research` swaps out when search is unavailable."""
     return (
-        "You know how Windows apps are used. A desktop agent must do the goal below in the app "
-        "in front. Write how a person does it in this app: the exact menu path, panel or "
-        "button names, keyboard shortcuts, and what the screen shows when it worked. At most 6 "
-        "short lines. If the app or the way is unknown to you, answer only: unknown.\n"
+        "Search the web and answer: a desktop agent must do the goal below in the Windows app "
+        "in front. Prefer the app's official help pages. Write how a person does it in this "
+        "app on Windows: the exact menu path, panel, tool or button names, keyboard shortcuts, "
+        "any dialog that opens and what to choose in it, and what the screen shows when it "
+        "worked. At most 6 short lines, no links. If the way is unknown, answer only: unknown.\n"
         f"APP: {app} (window: {title})\nGOAL: {goal}"
     )
 

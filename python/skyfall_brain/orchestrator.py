@@ -394,6 +394,10 @@ EVAL_STOP = "__stop__"
 PART_SLACK_PX = 6
 """A link's icon or label may overhang its box by a few pixels and is still part of it."""
 QUICK_THINKING = "minimal"
+GUIDE_LOOKUP_TIMEOUT_S = 12.0
+GUIDE_WAIT_S = 3.0
+"""The first step in an app waits this long at most for the how-to lookup (once per goal and app;
+after that the answer is saved)."""
 """Task steps think this little unless the last step failed; then the configured level."""
 PILOT_LOOK_WIDTH = 1280
 """Screenshot width for the task agent. Controls, field values and page text arrive as text, so
@@ -6191,6 +6195,12 @@ class SkyFallOrchestrator:
     def _learn_from(self, pilot: TaskPilot, outcome: PilotOutcome) -> None:
         """A goal finished without corrections becomes a routine; a struggle becomes lessons."""
         if outcome.status != "done":
+            if self._pilot_app:
+                # The how-to did not get it done: look it up afresh next time.
+                self._guidebook.drop_guide(self._pilot_app, pilot.goal)
+                self._guide_tasks.pop(
+                    (AppGuidebook.app_key(self._pilot_app), learned.goal_key(pilot.goal)), None
+                )
             return
         if not pilot.notes and self._pilot_trace:
             self._routines.record(pilot.goal, outcome.answer, list(self._pilot_trace))
@@ -6222,9 +6232,21 @@ class SkyFallOrchestrator:
         goal, title = pilot.goal, front.title
 
         async def ask() -> None:
+            # A real web search (in the background, not in a browser window), so the agent knows
+            # the app's actual menu path or shortcut instead of guessing; when search is not
+            # available on this key the model's own knowledge answers instead.
             with contextlib.suppress(Exception):
-                text = await self._reasoner(guide_prompt(goal, app, title), None)
-                lines = parse_lines(text, limit=6)
+                notes = await web_research(
+                    self._tier_router.client,
+                    list(self._config.models.task_models),
+                    goal,
+                    ledger=self._tier_router.ledger,
+                    timeout_s=GUIDE_LOOKUP_TIMEOUT_S,
+                    prompt=guide_prompt(goal, app, title),
+                )
+                origin = "web" if notes.searched else "model knowledge"
+                self._log_console("Pilot", f"how-to for {app} from {origin} ({notes.model})")
+                lines = parse_lines(notes.text, limit=6)
                 if lines:
                     self._guidebook.add_guide(app, goal, " / ".join(lines))
                     if self._pilot is pilot:
@@ -6234,6 +6256,20 @@ class SkyFallOrchestrator:
 
     async def _pilot_think(self, prompt: str, image_jpeg: bytes | None) -> str:
         """The task agent's decision call, timed: one log line per round says where it went."""
+        pilot = self._pilot
+        if pilot is not None and self._pilot_app:
+            # First time this goal is done in this app: wait briefly for the how-to lookup so
+            # the first move uses the app's real menu path or shortcut, not a guess.
+            key = (AppGuidebook.app_key(self._pilot_app), learned.goal_key(pilot.goal))
+            lookup = self._guide_tasks.get(key)
+            if lookup is not None and not lookup.done():
+                waited = time.monotonic()
+                with contextlib.suppress(Exception):
+                    await asyncio.wait_for(asyncio.shield(lookup), timeout=GUIDE_WAIT_S)
+                waited_ms = round((time.monotonic() - waited) * 1000)
+                self._log_console("Pilot", f"waited {waited_ms} ms for the how-to")
+                pilot.knowledge = self._guidebook.notes_for(self._pilot_app, pilot.goal)
+                prompt = pilot.refresh_knowledge(prompt)
         started = time.monotonic()
         careful = self._pilot is None or self._pilot.careful
         self._gemini_reasoner.level = self._config.models.task_thinking if careful else QUICK_THINKING
