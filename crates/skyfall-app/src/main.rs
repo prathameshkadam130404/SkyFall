@@ -10,6 +10,7 @@
 mod activity;
 mod agent;
 mod checks;
+mod cursor_art;
 mod gfx;
 mod icon;
 mod settings;
@@ -17,6 +18,7 @@ mod startup;
 mod theme;
 mod tray;
 mod ui;
+mod update;
 
 use std::cell::RefCell;
 use std::sync::PoisonError;
@@ -65,11 +67,12 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use crate::agent::{Agent, AgentState, WM_APP_AGENT};
 use crate::checks::{CheckKind, CheckState, Checks, WM_APP_CHECK};
 use crate::gfx::Gfx;
-use crate::icon::{dot_icon, Icon};
+use crate::icon::{cursor_icon, dot_icon, Icon};
 use crate::settings::{root, AppPrefs, ConfirmMode, Settings, SettingsFiles};
 use crate::theme::{Palette, AMBER, BLUE};
 use crate::tray::{Tray, TrayCommand, WM_APP_TRAY};
 use crate::ui::{Action, Data, Hit, Page, View, KEY_URL};
+use crate::update::{UpdateState, Updater, WM_APP_UPDATE};
 
 const CLASS: PCWSTR = w!("SkyFallAppWindow");
 /// A second launch asks the running window to show itself.
@@ -96,6 +99,7 @@ enum Effect {
 
 struct Icons {
     big: Icon,
+    small: Icon,
     running: Icon,
     stopped: Icon,
     problem: Icon,
@@ -111,6 +115,7 @@ struct App {
     hits: Vec<Hit>,
     agent: Agent,
     checks: Checks,
+    updater: Updater,
     files: SettingsFiles,
     settings: Settings,
     prefs: AppPrefs,
@@ -275,7 +280,8 @@ fn create_window() -> Option<Box<RefCell<App>>> {
     let gfx = Gfx::new(hwnd, dpi).ok()?;
     let small = (16.0 * scale).round() as u32;
     let icons = Icons {
-        big: dot_icon((32.0 * scale).round() as u32, BLUE)?,
+        big: cursor_icon((32.0 * scale).round() as u32)?,
+        small: cursor_icon(small)?,
         running: dot_icon(small, BLUE)?,
         stopped: dot_icon(small, 0x008E_8E93)?,
         problem: dot_icon(small, AMBER)?,
@@ -299,6 +305,7 @@ fn create_window() -> Option<Box<RefCell<App>>> {
         hits: Vec::new(),
         agent: Agent::new(hwnd),
         checks: Checks::new(hwnd),
+        updater: Updater::new(hwnd),
         files,
         settings,
         prefs: settings::load_prefs(&settings::prefs_path()),
@@ -335,11 +342,12 @@ fn create_window() -> Option<Box<RefCell<App>>> {
                 hwnd,
                 WM_SETICON,
                 WPARAM(ICON_SMALL as usize),
-                LPARAM(a.icons.running.0 .0 as isize),
+                LPARAM(a.icons.small.0 .0 as isize),
             );
         }
         apply_title_bar(hwnd, a.pal);
         a.tray = Some(Tray::add(hwnd, a.icons.stopped.0, "SkyFall"));
+        a.updater.check();
     }
     place_window(hwnd, scale);
     Some(boxed)
@@ -525,6 +533,7 @@ impl App {
             rows: sh.activity.newest().take(60).cloned().collect(),
             unseen_problems: sh.activity.unseen_problems(),
             checks: CheckKind::ALL.map(|k| self.checks.get(k)),
+            update: self.updater.state(),
             key_tail: self.key_tail.clone(),
             settings: self.settings.clone(),
             prefs: self.prefs,
@@ -760,6 +769,10 @@ impl App {
                 self.agent.stop();
             }
             Action::OpenFolder => effects.push(Effect::OpenFolder),
+            Action::Update => {
+                self.updater.install();
+                self.invalidate();
+            }
         }
         self.invalidate();
         effects
@@ -1087,6 +1100,16 @@ impl App {
                 self.refresh_tray();
                 self.invalidate();
                 done(Vec::new())
+            }
+            m if m == WM_APP_UPDATE => {
+                self.invalidate();
+                if self.updater.state() == UpdateState::Restarting {
+                    // The update script waits for this app to close, swaps the files and
+                    // starts the new version.
+                    done(vec![Effect::Destroy])
+                } else {
+                    done(Vec::new())
+                }
             }
             m if m == WM_APP_CHECK => {
                 self.key_tail = settings::saved_key_tail(&settings::env_file());

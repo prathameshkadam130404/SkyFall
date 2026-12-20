@@ -93,6 +93,9 @@ if ($SitePackages) {
     Remove-Item $requirements
 }
 
+# The installed version, read by the app to offer in-app updates.
+Set-Content -Path (Join-Path $out "VERSION") -Value $Version.TrimStart("v") -Encoding ascii -NoNewline
+
 Write-Host "    Precompiling Python (much faster first start on a new PC)..."
 # A few bundled files are deliberately not valid Python 3.13 (library test data); those are
 # skipped, so the exit code is not treated as a failure.

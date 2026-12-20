@@ -72,6 +72,10 @@ internet. SkyFall cuts the number of round trips instead:
 - it plans several steps from one look at the screen;
 - it remembers routines it has done before.
 
+## Updating
+
+SkyFall checks for a new version when it starts. When one is out, Home shows **Update now**. Click it: SkyFall downloads the new version, closes, swaps its program files and opens again by itself. Your key, settings, learned notes and logs stay as they are.
+
 ## Optional extras
 
 - **Already included.** Two small models run on your own PC:

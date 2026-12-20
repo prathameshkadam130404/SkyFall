@@ -1,4 +1,4 @@
-//! The app icon: the status dot, drawn in code at the size Windows asks for.
+//! Icons drawn in code at the size Windows asks for: the app's pointer and the status dots.
 
 use windows::Win32::Foundation::BOOL;
 use windows::Win32::Graphics::Gdi::{
@@ -14,7 +14,7 @@ pub struct Icon(pub HICON);
 impl Drop for Icon {
     fn drop(&mut self) {
         if !self.0.is_invalid() {
-            // SAFETY: the icon was created by `CreateIconIndirect` in `dot_icon` and is owned
+            // SAFETY: the icon was created by `CreateIconIndirect` in `icon_from_pixels` and is owned
             // only by this guard; it is destroyed exactly once.
             let _ = unsafe { DestroyIcon(self.0) };
         }
@@ -26,7 +26,7 @@ struct Bitmap(HBITMAP);
 
 impl Drop for Bitmap {
     fn drop(&mut self) {
-        // SAFETY: the bitmap was created in `dot_icon`, is not selected into any DC, and is
+        // SAFETY: the bitmap was created in `icon_from_pixels`, is not selected into any DC, and is
         // owned only by this guard. `CreateIconIndirect` copies it, so deleting it is safe.
         let _ = unsafe { DeleteObject(HGDIOBJ(self.0 .0)) };
     }
@@ -59,7 +59,25 @@ pub fn dot_pixels(size: u32, rgb: u32) -> Vec<u32> {
 /// Build the dot icon at `size` × `size` pixels in `rgb`.
 #[must_use]
 pub fn dot_icon(size: u32, rgb: u32) -> Option<Icon> {
-    let pixels = dot_pixels(size, rgb);
+    icon_from_pixels(size, &dot_pixels(size, rgb))
+}
+
+/// SkyFall's pointer (the app icon) at `size` × `size` pixels.
+#[must_use]
+pub fn cursor_icon(size: u32) -> Option<Icon> {
+    let pixels: Vec<u32> = crate::cursor_art::cursor_pixels(size)
+        .into_iter()
+        .map(|p| {
+            let alpha = p >> 24;
+            let pm = |shift: u32| (((p >> shift) & 0xFF) * alpha + 127) / 255;
+            (alpha << 24) | (pm(16) << 16) | (pm(8) << 8) | pm(0)
+        })
+        .collect();
+    icon_from_pixels(size, &pixels)
+}
+
+/// An icon from premultiplied BGRA pixels, `size` × `size`, row by row from the top.
+fn icon_from_pixels(size: u32, pixels: &[u32]) -> Option<Icon> {
     let edge = i32::try_from(size).ok()?;
     let info = BITMAPINFO {
         bmiHeader: BITMAPINFOHEADER {

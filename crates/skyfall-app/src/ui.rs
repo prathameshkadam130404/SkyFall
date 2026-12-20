@@ -114,6 +114,8 @@ pub enum Action {
     Restart,
     /// Open the SkyFall folder.
     OpenFolder,
+    /// Download and install the newer version.
+    Update,
 }
 
 /// An interactive area drawn this frame.
@@ -150,6 +152,8 @@ pub struct Data {
     pub unseen_problems: usize,
     /// Setup checks, in [`CheckKind::ALL`] order.
     pub checks: [CheckState; 3],
+    /// A newer version, or an update in progress.
+    pub update: crate::update::UpdateState,
     /// Last four characters of the saved key.
     pub key_tail: Option<String>,
     /// Current settings.
@@ -635,6 +639,7 @@ impl View {
             pal.sub,
         );
         y += 18.0;
+        y = Self::update_line(cx, x, y, w, &data.update);
 
         // Status card.
         let card = (x, y, x + w, y + 84.0);
@@ -1412,12 +1417,56 @@ impl View {
         y
     }
 
+    /// "Version X is available. Update now", or how the update is going.
+    fn update_line(
+        cx: &mut Ctx<'_, '_>,
+        x: f32,
+        y: f32,
+        w: f32,
+        update: &crate::update::UpdateState,
+    ) -> f32 {
+        use crate::update::UpdateState;
+        let pal = cx.pal;
+        let (msg, link, dot) = match update {
+            UpdateState::None => return y,
+            UpdateState::Available { version } => (
+                format!("SkyFall {version} is available. Your key and settings are kept."),
+                true,
+                CYAN,
+            ),
+            UpdateState::Downloading { version } => (
+                format!("Downloading SkyFall {version}. It restarts by itself when ready."),
+                false,
+                CYAN,
+            ),
+            UpdateState::Restarting => ("Restarting into the new version.".to_owned(), false, CYAN),
+            UpdateState::Failed(e) => (e.clone(), false, AMBER),
+        };
+        let style = TextStyle::line(12.0, REGULAR);
+        cx.c.fill_circle((x + 4.0, y + 9.0), 3.0, dot, 1.0);
+        let mw = cx.gfx.text_width(&msg, style).min(w - 120.0);
+        cx.text(&msg, style, (x + 14.0, y), mw + 4.0, pal.sub);
+        if link {
+            let lx = x + 14.0 + mw + 8.0;
+            let lw = cx.gfx.text_width("Update now", style);
+            cx.text("Update now", style, (lx, y), lw + 4.0, pal.link);
+            cx.c.fill_rect((lx, y + 16.0, lx + lw, y + 17.0), pal.link, 1.0);
+            let r = (lx, y - 2.0, lx + lw, y + 18.0);
+            cx.hit(r, (r, 3.0), Action::Update, true, true);
+        }
+        y + 28.0
+    }
+
     fn about(cx: &mut Ctx<'_, '_>, x: f32, mut y: f32, w: f32) -> f32 {
         let pal = cx.pal;
         cx.title("About", (x, y), w);
         y += 52.0;
         cx.card((x, y, x + w, y + 3.0 * ROW_H));
-        let version = format!("Version {}", env!("CARGO_PKG_VERSION"));
+        let version = format!(
+            "Version {}",
+            crate::update::installed_version()
+                .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_owned())
+        );
         Self::row_text(
             cx,
             "SkyFall",
